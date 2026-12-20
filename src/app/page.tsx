@@ -1,11 +1,38 @@
+import { Suspense } from 'react'
 import { supabase } from '@/lib/supabase'
 
-export default async function HomePage() {
+async function ProjectsPanel() {
   const { data, error } = await supabase
     .from('projects')
     .select('*')
     .limit(5)
 
+  if (error) {
+    return (
+      <div className="rounded-lg border border-amber-800/70 bg-amber-950/40 p-4 text-sm text-amber-200 space-y-1">
+        <p className="font-medium">Conexión verificada, consulta pendiente de ajustar</p>
+        <p className="text-amber-300/80 break-all">{error.message}</p>
+        <p className="text-xs text-amber-300/70 pt-1">
+          Si tu tabla principal en <code className="text-amber-100">costo</code> no se llama{' '}
+          <code>projects</code>, cámbiala en <code>src/app/page.tsx</code>.
+        </p>
+      </div>
+    )
+  }
+
+  return (
+    <section className="rounded-lg border border-zinc-800 bg-zinc-900/60 p-4 space-y-3">
+      <div className="text-sm text-zinc-300">
+        Registros encontrados: <strong>{data?.length ?? 0}</strong>
+      </div>
+      <pre className="text-xs bg-zinc-950 p-3 rounded border border-zinc-800 overflow-x-auto text-zinc-300">
+        {JSON.stringify(data, null, 2)}
+      </pre>
+    </section>
+  )
+}
+
+export default function HomePage() {
   return (
     <main className="min-h-screen bg-zinc-950 text-zinc-100 p-8">
       <div className="max-w-3xl mx-auto space-y-6">
@@ -21,25 +48,15 @@ export default async function HomePage() {
           </span>
         </header>
 
-        {error ? (
-          <div className="rounded-lg border border-amber-800/70 bg-amber-950/40 p-4 text-sm text-amber-200 space-y-1">
-            <p className="font-medium">Conexión verificada, consulta pendiente de ajustar</p>
-            <p className="text-amber-300/80 break-all">{error.message}</p>
-            <p className="text-xs text-amber-300/70 pt-1">
-              Si tu tabla principal en <code className="text-amber-100">costo</code> no se llama{' '}
-              <code>projects</code>, cámbiala en <code>src/app/page.tsx</code>.
-            </p>
-          </div>
-        ) : (
-          <section className="rounded-lg border border-zinc-800 bg-zinc-900/60 p-4 space-y-3">
-            <div className="text-sm text-zinc-300">
-              Registros encontrados: <strong>{data?.length ?? 0}</strong>
+        <Suspense
+          fallback={
+            <div className="rounded-lg border border-zinc-800 bg-zinc-900/40 p-4 text-sm text-zinc-400">
+              Consultando esquema costo en Supabase...
             </div>
-            <pre className="text-xs bg-zinc-950 p-3 rounded border border-zinc-800 overflow-x-auto text-zinc-300">
-              {JSON.stringify(data, null, 2)}
-            </pre>
-          </section>
-        )}
+          }
+        >
+          <ProjectsPanel />
+        </Suspense>
       </div>
     </main>
   )
