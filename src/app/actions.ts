@@ -33,3 +33,41 @@ export async function createProject(
   revalidatePath('/')
   return { success: true }
 }
+
+export async function createCostItem(
+  _prevState: ActionState,
+  formData: FormData
+): Promise<ActionState> {
+  const projectId = String(formData.get('project_id') ?? '').trim()
+  const concept = String(formData.get('concept') ?? '').trim()
+  const currency = String(formData.get('currency') ?? 'DOP').trim()
+  const amount = Number(formData.get('amount'))
+
+  if (!projectId) {
+    return { error: 'Proyecto inválido.' }
+  }
+  if (!concept) {
+    return { error: 'Escribe un concepto para la partida.' }
+  }
+  if (!Number.isFinite(amount) || amount < 0) {
+    return { error: 'Ingresa un monto válido igual o mayor a 0.' }
+  }
+
+  const normalizedCurrency = currency === 'USD' ? 'USD' : 'DOP'
+
+  const { error } = await supabase
+    .from('cost_items')
+    .insert({
+      project_id: projectId,
+      concept,
+      amount,
+      currency: normalizedCurrency,
+    })
+
+  if (error) {
+    return { error: error.message }
+  }
+
+  revalidatePath(`/projects/${projectId}`)
+  return { success: true }
+}
