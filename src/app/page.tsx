@@ -1,4 +1,5 @@
 import { Suspense } from 'react'
+import Link from 'next/link'
 import { supabase } from '@/lib/supabase'
 import { ProjectForm } from '@/components/project-form'
 
@@ -84,8 +85,8 @@ async function ProjectsDashboard() {
                   key={project.id}
                   className="px-4 py-3.5 flex items-center justify-between gap-4 hover:bg-zinc-900/70"
                 >
-                  <div className="min-w-0">
-                    <p className="text-sm font-medium text-zinc-100 truncate">
+                  <Link href={`/projects/${project.id}`} className="min-w-0 flex-1 group">
+                    <p className="text-sm font-medium text-zinc-100 truncate group-hover:underline">
                       {project.name}
                     </p>
                     <p className="text-xs text-zinc-500 mt-0.5">
@@ -95,7 +96,7 @@ async function ProjectsDashboard() {
                         day: 'numeric',
                       })}
                     </p>
-                  </div>
+                  </Link>
                   <span
                     className={`text-xs px-2.5 py-1 rounded-full border shrink-0 ${badge.classes}`}
                   >

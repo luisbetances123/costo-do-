@@ -1,0 +1,144 @@
+import { Suspense } from 'react'
+import Link from 'next/link'
+import { notFound } from 'next/navigation'
+import { supabase } from '@/lib/supabase'
+import { CostItemForm } from '@/components/cost-item-form'
+
+type CostItem = {
+  id: string
+  concept: string
+  amount: number
+  currency: 'DOP' | 'USD'
+  created_at: string
+}
+
+function formatMoney(amount: number, currency: 'DOP' | 'USD') {
+  return new Intl.NumberFormat(currency === 'DOP' ? 'es-DO' : 'en-US', {
+    style: 'currency',
+    currency,
+    maximumFractionDigits: 2,
+  }).format(amount)
+}
+
+async function ProjectDetailContent({
+  paramsPromise,
+}: {
+  paramsPromise: Promise<{ id: string }>
+}) {
+  const { id } = await paramsPromise
+
+  const { data: project, error: projectError } = await supabase
+    .from('projects')
+    .select('id, name, status, created_at')
+    .eq('id', id)
+    .single()
+
+  if (projectError || !project) {
+    notFound()
+  }
+
+  const { data: items, error: itemsError } = await supabase
+    .from('cost_items')
+    .select('id, concept, amount, currency, created_at')
+    .eq('project_id', id)
+    .order('created_at', { ascending: false })
+
+  const costItems = (items ?? []) as CostItem[]
+  const totalDOP = costItems
+    .filter((i) => i.currency === 'DOP')
+    .reduce((acc, i) => acc + Number(i.amount), 0)
+  const totalUSD = costItems
+    .filter((i) => i.currency === 'USD')
+    .reduce((acc, i) => acc + Number(i.amount), 0)
+
+  return (
+    <div className="space-y-6">
+      <div className="flex items-center justify-between border-b border-zinc-800 pb-4 gap-4">
+        <div>
+          <Link href="/" className="text-xs text-zinc-400 hover:text-zinc-200">
+            ← Volver a proyectos
+          </Link>
+          <h1 className="text-2xl font-semibold tracking-tight mt-1">{project.name}</h1>
+          <p className="text-xs text-zinc-500 mt-0.5">Estado: {project.status}</p>
+        </div>
+      </div>
+
+      <section className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <div className="rounded-xl border border-zinc-800 bg-zinc-900/50 p-4">
+          <p className="text-xs text-zinc-400">Total en DOP</p>
+          <p className="text-2xl font-semibold mt-1 text-emerald-300">
+            {formatMoney(totalDOP, 'DOP')}
+          </p>
+        </div>
+        <div className="rounded-xl border border-zinc-800 bg-zinc-900/50 p-4">
+          <p className="text-xs text-zinc-400">Total en USD</p>
+          <p className="text-2xl font-semibold mt-1 text-sky-300">
+            {formatMoney(totalUSD, 'USD')}
+          </p>
+        </div>
+      </section>
+
+      <CostItemForm projectId={project.id} />
+
+      <section className="rounded-xl border border-zinc-800 bg-zinc-900/40 overflow-hidden">
+        <div className="px-4 py-3 border-b border-zinc-800 flex items-center justify-between">
+          <h2 className="text-sm font-medium text-zinc-200">Partidas de costo</h2>
+          <span className="text-xs text-zinc-500">{costItems.length} partidas</span>
+        </div>
+
+        {itemsError ? (
+          <div className="p-4 text-sm text-amber-300">{itemsError.message}</div>
+        ) : costItems.length === 0 ? (
+          <div className="p-6 text-sm text-zinc-400">
+            Aún no hay partidas registradas en este proyecto.
+          </div>
+        ) : (
+          <ul className="divide-y divide-zinc-800/80">
+            {costItems.map((item) => (
+              <li
+                key={item.id}
+                className="px-4 py-3 flex items-center justify-between gap-4"
+              >
+                <div>
+                  <p className="text-sm font-medium text-zinc-100">{item.concept}</p>
+                  <p className="text-xs text-zinc-500">
+                    {new Date(item.created_at).toLocaleDateString('es-DO', {
+                      year: 'numeric',
+                      month: 'short',
+                      day: 'numeric',
+                    })}
+                  </p>
+                </div>
+                <span className="text-sm font-medium text-zinc-200 tabular-nums">
+                  {formatMoney(Number(item.amount), item.currency)}
+                </span>
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
+    </div>
+  )
+}
+
+export default function ProjectDetailPage({
+  params,
+}: {
+  params: Promise<{ id: string }>
+}) {
+  return (
+    <main className="min-h-screen bg-zinc-950 text-zinc-100 p-6 sm:p-10">
+      <div className="max-w-4xl mx-auto">
+        <Suspense
+          fallback={
+            <div className="rounded-xl border border-zinc-800 bg-zinc-900/40 p-5 text-sm text-zinc-400">
+              Cargando detalle del proyecto...
+            </div>
+          }
+        >
+          <ProjectDetailContent paramsPromise={params} />
+        </Suspense>
+      </div>
+    </main>
+  )
+}
