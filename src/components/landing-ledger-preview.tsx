@@ -66,7 +66,7 @@ export function LandingLedgerPreview() {
       <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#242c38] pb-3">
         <div>
           <p className="text-[11px] font-mono uppercase tracking-wider text-[#eef3f8]0">
-            Simulador interactivo · sin guardar en DB
+            SIMULADOR INTERACTIVO · SIN GUARDAR EN DB
           </p>
           <p className="text-sm font-medium text-[#e6edf3] mt-0.5">
             Remodelación Torre Cayo Alto
