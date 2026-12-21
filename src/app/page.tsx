@@ -36,7 +36,7 @@ const LARGE_CARDS = [
 
 export default function LandingPage() {
   return (
-    <main className="min-h-screen bg-[#f3f1ec] text-[#171b21] selection:bg-emerald-700/15 selection:text-emerald-900">
+    <main className="min-h-screen scroll-smooth bg-[#f3f1ec] text-[#171b21] selection:bg-emerald-700/15 selection:text-emerald-900">
       <div className="border-b border-[#ded9cf] bg-[#f3f1ec]/90 backdrop-blur sticky top-0 z-10">
         <header className="max-w-6xl mx-auto px-6 py-4 flex items-center justify-between gap-4">
           <div className="flex items-center gap-3">
@@ -110,7 +110,7 @@ export default function LandingPage() {
         </div>
       </section>
 
-      <section id="arquitectura" className="max-w-6xl mx-auto px-6 pb-14">
+      <section id="arquitectura" className="max-w-6xl mx-auto px-6 pt-6 pb-20 scroll-mt-24">
         <div className="rounded-3xl border border-[#242c38] bg-[#0e1116] text-[#e6edf3] p-7 sm:p-10 space-y-8 shadow-lg">
           <div className="flex flex-wrap items-end justify-between gap-4 border-b border-[#222a36] pb-5">
             <div>
@@ -196,7 +196,7 @@ export default function LandingPage() {
         </div>
       </section>
 
-      <section id="pilares" className="max-w-6xl mx-auto px-6 pb-14 scroll-mt-24 grid grid-cols-1 lg:grid-cols-2 gap-6">
+      <section id="pilares" className="max-w-6xl mx-auto px-6 pt-6 pb-20 scroll-mt-24 grid grid-cols-1 lg:grid-cols-2 gap-6">
         {LARGE_CARDS.map((card) => (
           <article
             key={card.eyebrow}
@@ -224,7 +224,7 @@ export default function LandingPage() {
         ))}
       </section>
 
-      <section id="comparativa" className="max-w-6xl mx-auto px-6 pb-16">
+      <section id="comparativa" className="max-w-6xl mx-auto px-6 pt-6 pb-24 scroll-mt-24">
         <div className="rounded-3xl border border-[#ded9cf] bg-[#ebe7df] overflow-hidden">
           <div className="px-7 sm:px-10 py-6 border-b border-[#d6d0c4] flex flex-wrap items-center justify-between gap-4">
             <div>
