@@ -196,7 +196,7 @@ export default function LandingPage() {
         </div>
       </section>
 
-      <section id="pilares" className="max-w-6xl mx-auto px-6 pb-14 grid grid-cols-1 lg:grid-cols-2 gap-6">
+      <section id="pilares" className="max-w-6xl mx-auto px-6 pb-14 scroll-mt-24 grid grid-cols-1 lg:grid-cols-2 gap-6">
         {LARGE_CARDS.map((card) => (
           <article
             key={card.eyebrow}
