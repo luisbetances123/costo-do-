@@ -224,7 +224,7 @@ export default function LandingPage() {
         ))}
       </section>
 
-      <section id="comparativa" className="max-w-6xl mx-auto px-6 pt-6 pb-24 scroll-mt-24">
+      <section id="comparativa" className="max-w-6xl mx-auto px-6 pt-6 pb-36 scroll-mt-24">
         <div className="rounded-3xl border border-[#ded9cf] bg-[#ebe7df] overflow-hidden">
           <div className="px-7 sm:px-10 py-6 border-b border-[#d6d0c4] flex flex-wrap items-center justify-between gap-4">
             <div>
