@@ -30,7 +30,7 @@ export async function createProject(
     return { error: error.message }
   }
 
-  revalidatePath('/')
+  revalidatePath('/app')
   return { success: true }
 }
 
