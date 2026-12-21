@@ -48,6 +48,9 @@ export default function LandingPage() {
           </div>
 
           <nav className="flex items-center gap-5 text-sm">
+            <Link href="#arquitectura" className="text-[#9aa6b2] hover:text-[#e6edf3] hidden sm:inline">
+              Arquitectura
+            </Link>
             <Link href="#pilares" className="text-[#9aa6b2] hover:text-[#e6edf3] hidden sm:inline">
               Enfoque
             </Link>
@@ -64,7 +67,7 @@ export default function LandingPage() {
         </header>
       </div>
 
-      <section className="max-w-6xl mx-auto px-6 pt-14 pb-16 sm:pt-20 sm:pb-24">
+      <section className="max-w-6xl mx-auto px-6 pt-14 pb-14 sm:pt-20 sm:pb-16">
         <div className="rounded-3xl border border-[#242c38] bg-[#151a22]/75 p-7 sm:p-12 grid grid-cols-1 lg:grid-cols-[1.05fr_1fr] gap-10 items-center">
           <div className="space-y-6">
             <p className="text-xs font-mono uppercase tracking-[0.18em] text-emerald-300/90">
@@ -90,15 +93,101 @@ export default function LandingPage() {
                 Entrar al panel real
               </Link>
               <Link
-                href="#comparativa"
+                href="#arquitectura"
                 className="rounded-lg border border-[#242c38] bg-[#181f29]/90 px-4 py-2.5 text-sm text-[#cbd5e1] hover:border-[#334155] transition-colors"
               >
-                Ver comparativa
+                Ver arquitectura
               </Link>
             </div>
           </div>
 
           <LandingLedgerPreview />
+        </div>
+      </section>
+
+      <section id="arquitectura" className="max-w-6xl mx-auto px-6 pb-14">
+        <div className="rounded-3xl border border-[#242c38] bg-[#131820]/90 p-7 sm:p-10 space-y-8">
+          <div className="flex flex-wrap items-end justify-between gap-4 border-b border-[#222a36] pb-5">
+            <div>
+              <p className="text-xs font-mono uppercase tracking-[0.16em] text-[#768390]">
+                Esquema · Flujo del ledger
+              </p>
+              <h2 className="text-2xl font-semibold tracking-tight text-[#eef3f8] mt-1">
+                Cómo se separan y consolidan tus partidas
+              </h2>
+            </div>
+            <span className="text-[11px] font-mono px-2.5 py-1 rounded border border-[#242c38] bg-[#181f29] text-[#9aa6b2]">
+              ESQUEMA: costo.*
+            </span>
+          </div>
+
+          <div className="grid grid-cols-1 lg:grid-cols-[1fr_auto_1.2fr_auto_1fr] gap-4 items-center">
+            <div className="rounded-2xl border border-[#242c38] bg-[#151a22] p-5 space-y-3">
+              <div className="flex items-center justify-between text-[11px] font-mono text-[#768390]">
+                <span>01 · ENTRADA</span>
+                <span className="text-emerald-300">●</span>
+              </div>
+              <p className="text-base font-medium text-[#eef3f8]">Proyectos</p>
+              <p className="text-xs text-[#9aa6b2] leading-relaxed">
+                Cada obra o presupuesto vive en su propia vista con estado y trazabilidad.
+              </p>
+              <div className="pt-2 border-t border-[#222a36] text-[11px] font-mono text-[#768390]">
+                /app → /projects/[id]
+              </div>
+            </div>
+
+            <div className="hidden lg:flex items-center justify-center text-[#3b4758] font-mono text-xs select-none">
+              ──▸
+            </div>
+
+            <div className="rounded-2xl border border-[#2e3a4b] bg-[#181f29] p-5 space-y-4">
+              <div className="flex items-center justify-between text-[11px] font-mono text-[#9aa6b2]">
+                <span>02 · MOTOR BIMONEDA</span>
+                <span>SEPARADO</span>
+              </div>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div className="rounded-xl border border-emerald-900/60 bg-emerald-950/25 p-3.5 space-y-1">
+                  <p className="text-[11px] font-mono text-emerald-300">LIBRO DOP</p>
+                  <p className="text-sm font-medium text-[#e6edf3]">RD$ nativo</p>
+                  <p className="text-[11px] text-[#768390]">Sin mezclar divisas</p>
+                </div>
+                <div className="rounded-xl border border-sky-900/60 bg-sky-950/25 p-3.5 space-y-1">
+                  <p className="text-[11px] font-mono text-sky-300">LIBRO USD</p>
+                  <p className="text-sm font-medium text-[#e6edf3]">US$ nativo</p>
+                  <p className="text-[11px] text-[#768390]">Referencia aparte</p>
+                </div>
+              </div>
+              <div className="text-[11px] font-mono text-[#768390] flex items-center justify-between pt-1">
+                <span>REF FX visual</span>
+                <span>costo.cost_items</span>
+              </div>
+            </div>
+
+            <div className="hidden lg:flex items-center justify-center text-[#3b4758] font-mono text-xs select-none">
+              ──▸
+            </div>
+
+            <div className="rounded-2xl border border-[#242c38] bg-[#151a22] p-5 space-y-3">
+              <div className="flex items-center justify-between text-[11px] font-mono text-[#768390]">
+                <span>03 · SALIDA</span>
+                <span>TICKET</span>
+              </div>
+              <p className="text-base font-medium text-[#eef3f8]">Resumen de cierre</p>
+              <div className="space-y-1.5 text-xs font-mono border-y border-dashed border-[#2a3444] py-2.5 text-[#cbd5e1]">
+                <div className="flex justify-between">
+                  <span className="text-[#768390]">DOP</span>
+                  <span>RD$40,000.00</span>
+                </div>
+                <div className="flex justify-between">
+                  <span className="text-[#768390]">USD</span>
+                  <span>$200.00</span>
+                </div>
+              </div>
+              <div className="text-[11px] font-mono text-[#768390]">
+                Listo para exportación futura
+              </div>
+            </div>
+          </div>
         </div>
       </section>
 
