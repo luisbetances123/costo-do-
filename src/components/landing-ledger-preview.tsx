@@ -65,9 +65,7 @@ export function LandingLedgerPreview() {
     <div className="rounded-2xl border border-[#242c38] bg-[#141922]/95 p-5 shadow-2xl space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#242c38] pb-3">
         <div>
-          <p className="text-[11px] font-mono uppercase tracking-wider text-[#eef3f8]0">
-            SIMULADOR INTERACTIVO · SIN GUARDAR EN DB
-          </p>
+          <p style={{ color: "#cbd5e1" }} className="text-[11px] font-mono uppercase tracking-[0.14em] mb-1">SIMULADOR INTERACTIVO · SIN GUARDAR EN DB</p>
           <p className="text-sm font-medium text-[#e6edf3] mt-0.5">
             Remodelación Torre Cayo Alto
           </p>
