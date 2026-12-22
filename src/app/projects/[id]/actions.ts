@@ -20,14 +20,18 @@ export async function updateCostItem(formData: FormData) {
     throw new Error('Moneda no válida.')
   }
 
-  const { error } = await supabase
+  const { data, error } = await supabase
     .from('cost_items')
     .update({ concept, amount, currency })
     .eq('id', id)
     .eq('project_id', projectId)
+    .select('id')
 
   if (error) {
     throw new Error(error.message)
+  }
+  if (!data || data.length === 0) {
+    throw new Error('No se actualizó ninguna fila (revisa permisos RLS en Supabase).')
   }
 
   revalidatePath(`/projects/${projectId}`)
@@ -42,14 +46,18 @@ export async function deleteCostItem(formData: FormData) {
     throw new Error('Faltan identificadores para borrar la partida.')
   }
 
-  const { error } = await supabase
+  const { data, error } = await supabase
     .from('cost_items')
     .delete()
     .eq('id', id)
     .eq('project_id', projectId)
+    .select('id')
 
   if (error) {
     throw new Error(error.message)
+  }
+  if (!data || data.length === 0) {
+    throw new Error('No se borró ninguna fila (revisa permisos RLS en Supabase).')
   }
 
   revalidatePath(`/projects/${projectId}`)
