@@ -1,0 +1,407 @@
+'use client';
+
+import { useState, useTransition } from 'react';
+import {
+  createChangeOrder,
+  reviewChangeOrder,
+  updateExecutionSupport,
+} from '@/app/projects/[id]/actions';
+
+export type ChangeOrderRow = {
+  id: string;
+  code: string;
+  title: string;
+  currency: 'DOP' | 'USD';
+  delta_amount: number;
+  status: 'pending' | 'approved' | 'rejected';
+  cost_item_id: string | null;
+  reason: string | null;
+  created_at: string;
+};
+
+export type ExecutionRow = {
+  id: string;
+  cost_item_id: string;
+  currency: 'DOP' | 'USD';
+  amount: number;
+  kind: string;
+  paid_at: string;
+  ncf_type: string | null;
+  ncf_number: string | null;
+  supplier_rnc: string | null;
+  support_url: string | null;
+  support_note: string | null;
+};
+
+type Props = {
+  projectId: string;
+  items: { id: string; concept: string; currency: string }[];
+  changeOrders: ChangeOrderRow[];
+  executions: ExecutionRow[];
+};
+
+function fmtMoney(currency: 'DOP' | 'USD', value: number) {
+  const prefix = currency === 'DOP' ? 'DOP ' : 'US$ ';
+  return (
+    prefix +
+    new Intl.NumberFormat('es-DO', {
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 2,
+    }).format(value)
+  );
+}
+
+export function ChangeOrdersPanel({
+  projectId,
+  items,
+  changeOrders,
+  executions,
+}: Props) {
+  const [isPending, startTransition] = useTransition();
+  const [feedback, setFeedback] = useState<{ type: 'ok' | 'err'; msg: string } | null>(null);
+
+  const [code, setCode] = useState('');
+  const [title, setTitle] = useState('');
+  const [costItemId, setCostItemId] = useState(items[0]?.id ?? '');
+  const [deltaAmount, setDeltaAmount] = useState('');
+  const [reason, setReason] = useState('');
+
+  const [editingExecId, setEditingExecId] = useState<string | null>(null);
+  const [ncfType, setNcfType] = useState('B01');
+  const [ncfNumber, setNcfNumber] = useState('');
+  const [supplierRnc, setSupplierRnc] = useState('');
+  const [supportUrl, setSupportUrl] = useState('');
+  const [supportNote, setSupportNote] = useState('');
+
+  const selectedItem = items.find((i) => i.id === costItemId);
+  const selectedCurrency: 'DOP' | 'USD' =
+    selectedItem?.currency.toUpperCase() === 'USD' ? 'USD' : 'DOP';
+
+  function handleCreateOC(e: React.FormEvent) {
+    e.preventDefault();
+    startTransition(async () => {
+      setFeedback(null);
+      const res = await createChangeOrder({
+        projectId,
+        costItemId: costItemId || null,
+        code,
+        title,
+        currency: selectedCurrency,
+        deltaAmount: Number(deltaAmount),
+        reason: reason || undefined,
+      });
+      if (!res.ok) {
+        setFeedback({ type: 'err', msg: res.error });
+        return;
+      }
+      setCode('');
+      setTitle('');
+      setDeltaAmount('');
+      setReason('');
+      setFeedback({ type: 'ok', msg: 'Orden de cambio creada (pendiente de aprobación).' });
+    });
+  }
+
+  function handleDecision(changeOrderId: string, decision: 'approved' | 'rejected') {
+    startTransition(async () => {
+      setFeedback(null);
+      const res = await reviewChangeOrder({ projectId, changeOrderId, decision });
+      if (!res.ok) {
+        setFeedback({ type: 'err', msg: res.error });
+        return;
+      }
+      setFeedback({
+        type: 'ok',
+        msg:
+          decision === 'approved'
+            ? 'OC aprobada: budget_amount actualizado en el libro correspondiente.'
+            : 'OC rechazada.',
+      });
+    });
+  }
+
+  function startEditSupport(ex: ExecutionRow) {
+    setEditingExecId(ex.id);
+    setNcfType(ex.ncf_type ?? 'B01');
+    setNcfNumber(ex.ncf_number ?? '');
+    setSupplierRnc(ex.supplier_rnc ?? '');
+    setSupportUrl(ex.support_url ?? '');
+    setSupportNote(ex.support_note ?? '');
+  }
+
+  function handleSaveSupport(e: React.FormEvent) {
+    e.preventDefault();
+    if (!editingExecId) return;
+    startTransition(async () => {
+      setFeedback(null);
+      const res = await updateExecutionSupport({
+        projectId,
+        executionId: editingExecId,
+        ncfType,
+        ncfNumber,
+        supplierRnc,
+        supportUrl,
+        supportNote,
+      });
+      if (!res.ok) {
+        setFeedback({ type: 'err', msg: res.error });
+        return;
+      }
+      setEditingExecId(null);
+      setFeedback({ type: 'ok', msg: 'Soporte NCF guardado.' });
+    });
+  }
+
+  return (
+    <section className="space-y-4">
+      {feedback && (
+        <p
+          className={`text-sm ${
+            feedback.type === 'ok' ? 'text-emerald-400' : 'text-red-400'
+          }`}
+        >
+          {feedback.msg}
+        </p>
+      )}
+
+      <div className="grid gap-4 lg:grid-cols-2">
+        <form
+          onSubmit={handleCreateOC}
+          className="space-y-3 rounded-xl border border-zinc-800 bg-zinc-950 p-4 text-sm"
+        >
+          <h3 className="font-medium text-zinc-100">Nueva orden de cambio (OC)</h3>
+
+          <div className="grid grid-cols-3 gap-2">
+            <input
+              type="text"
+              required
+              minLength={2}
+              maxLength={32}
+              placeholder="Código (OC-01)"
+              value={code}
+              onChange={(e) => setCode(e.target.value)}
+              className="rounded border border-zinc-800 bg-zinc-900 px-3 py-2 text-zinc-100 uppercase"
+            />
+            <input
+              type="text"
+              required
+              minLength={2}
+              maxLength={160}
+              placeholder="Título de la OC"
+              value={title}
+              onChange={(e) => setTitle(e.target.value)}
+              className="col-span-2 rounded border border-zinc-800 bg-zinc-900 px-3 py-2 text-zinc-100"
+            />
+          </div>
+
+          <select
+            value={costItemId}
+            onChange={(e) => setCostItemId(e.target.value)}
+            className="w-full rounded border border-zinc-800 bg-zinc-900 px-3 py-2 text-zinc-100"
+          >
+            {items.map((it) => (
+              <option key={it.id} value={it.id}>
+                [{it.currency.toUpperCase()}] {it.concept}
+              </option>
+            ))}
+          </select>
+
+          <div className="grid grid-cols-2 gap-2">
+            <input
+              type="number"
+              step="0.01"
+              required
+              placeholder={`Delta ${selectedCurrency} (ej. 500 o -200)`}
+              value={deltaAmount}
+              onChange={(e) => setDeltaAmount(e.target.value)}
+              className="rounded border border-zinc-800 bg-zinc-900 px-3 py-2 text-zinc-100 tabular-nums"
+            />
+            <input
+              type="text"
+              maxLength={400}
+              placeholder="Motivo (opcional)"
+              value={reason}
+              onChange={(e) => setReason(e.target.value)}
+              className="rounded border border-zinc-800 bg-zinc-900 px-3 py-2 text-zinc-100"
+            />
+          </div>
+
+          <button
+            type="submit"
+            disabled={isPending || items.length === 0}
+            className="rounded bg-zinc-100 px-4 py-2 text-xs font-medium text-zinc-950 disabled:opacity-50"
+          >
+            {isPending ? 'Creando...' : 'Crear OC pendiente'}
+          </button>
+        </form>
+
+        <div className="rounded-xl border border-zinc-800 bg-zinc-950 p-4 text-sm space-y-3">
+          <div className="flex items-center justify-between">
+            <h3 className="font-medium text-zinc-100">Órdenes de cambio</h3>
+            <span className="text-xs text-zinc-500">{changeOrders.length}</span>
+          </div>
+
+          {changeOrders.length === 0 ? (
+            <p className="text-xs text-zinc-400">Sin órdenes de cambio registradas.</p>
+          ) : (
+            <ul className="divide-y divide-zinc-800/80 max-h-64 overflow-y-auto">
+              {changeOrders.map((oc) => (
+                <li key={oc.id} className="py-2.5 flex items-center justify-between gap-2">
+                  <div>
+                    <p className="text-xs font-medium text-zinc-100">
+                      {oc.code} · {oc.title}
+                    </p>
+                    <p className="text-[11px] text-zinc-400 tabular-nums">
+                      {fmtMoney(oc.currency, oc.delta_amount)} ·{' '}
+                      <span
+                        className={
+                          oc.status === 'approved'
+                            ? 'text-emerald-400'
+                            : oc.status === 'rejected'
+                            ? 'text-red-400'
+                            : 'text-amber-300'
+                        }
+                      >
+                        {oc.status}
+                      </span>
+                    </p>
+                  </div>
+
+                  {oc.status === 'pending' && (
+                    <div className="flex gap-1.5">
+                      <button
+                        type="button"
+                        disabled={isPending}
+                        onClick={() => handleDecision(oc.id, 'approved')}
+                        className="rounded border border-emerald-700/60 px-2 py-1 text-[11px] text-emerald-300 hover:bg-emerald-950 disabled:opacity-50"
+                      >
+                        Aprobar
+                      </button>
+                      <button
+                        type="button"
+                        disabled={isPending}
+                        onClick={() => handleDecision(oc.id, 'rejected')}
+                        className="rounded border border-red-700/60 px-2 py-1 text-[11px] text-red-300 hover:bg-red-950 disabled:opacity-50"
+                      >
+                        Rechazar
+                      </button>
+                    </div>
+                  )}
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
+      </div>
+
+      <div className="rounded-xl border border-zinc-800 bg-zinc-950 p-4 text-sm space-y-3">
+        <div className="flex items-center justify-between">
+          <h3 className="font-medium text-zinc-100">Ejecuciones y soporte NCF</h3>
+          <span className="text-xs text-zinc-500">{executions.length}</span>
+        </div>
+
+        {executions.length === 0 ? (
+          <p className="text-xs text-zinc-400">
+            Registra una ejecución en el panel superior para adjuntar NCF/RNC.
+          </p>
+        ) : (
+          <ul className="divide-y divide-zinc-800/80">
+            {executions.map((ex) => (
+              <li key={ex.id} className="py-2.5 space-y-2">
+                <div className="flex items-center justify-between gap-3">
+                  <div className="text-xs">
+                    <span className="font-medium text-zinc-100 tabular-nums">
+                      {fmtMoney(ex.currency, ex.amount)}
+                    </span>{' '}
+                    <span className="text-zinc-400">
+                      · {ex.kind} · {ex.paid_at}
+                    </span>
+                    {ex.ncf_number && (
+                      <span className="ml-2 text-emerald-300">
+                        NCF: {ex.ncf_type ? `${ex.ncf_type} ` : ''}
+                        {ex.ncf_number}
+                      </span>
+                    )}
+                    {ex.supplier_rnc && (
+                      <span className="ml-2 text-zinc-400">RNC: {ex.supplier_rnc}</span>
+                    )}
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => startEditSupport(ex)}
+                    className="rounded border border-zinc-700 px-2 py-1 text-[11px] text-zinc-200 hover:bg-zinc-900"
+                  >
+                    {ex.ncf_number ? 'Editar NCF' : 'Adjuntar NCF'}
+                  </button>
+                </div>
+
+                {editingExecId === ex.id && (
+                  <form
+                    onSubmit={handleSaveSupport}
+                    className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2 pt-1"
+                  >
+                    <select
+                      value={ncfType}
+                      onChange={(e) => setNcfType(e.target.value)}
+                      className="rounded border border-zinc-800 bg-zinc-900 px-2 py-1.5 text-xs text-zinc-100"
+                    >
+                      <option value="B01">B01 Crédito Fiscal</option>
+                      <option value="B02">B02 Consumo</option>
+                      <option value="B14">B14 Régimen Especial</option>
+                      <option value="B15">B15 Gubernamental</option>
+                      <option value="E31">E31 e-CF Crédito Fiscal</option>
+                    </select>
+                    <input
+                      type="text"
+                      placeholder="NCF (ej. B0100000123)"
+                      value={ncfNumber}
+                      onChange={(e) => setNcfNumber(e.target.value)}
+                      className="rounded border border-zinc-800 bg-zinc-900 px-2 py-1.5 text-xs text-zinc-100 uppercase"
+                    />
+                    <input
+                      type="text"
+                      placeholder="RNC proveedor"
+                      value={supplierRnc}
+                      onChange={(e) => setSupplierRnc(e.target.value)}
+                      className="rounded border border-zinc-800 bg-zinc-900 px-2 py-1.5 text-xs text-zinc-100"
+                    />
+                    <input
+                      type="url"
+                      placeholder="URL soporte (opcional)"
+                      value={supportUrl}
+                      onChange={(e) => setSupportUrl(e.target.value)}
+                      className="rounded border border-zinc-800 bg-zinc-900 px-2 py-1.5 text-xs text-zinc-100"
+                    />
+                    <input
+                      type="text"
+                      placeholder="Nota interna (opcional)"
+                      value={supportNote}
+                      onChange={(e) => setSupportNote(e.target.value)}
+                      className="sm:col-span-2 lg:col-span-3 rounded border border-zinc-800 bg-zinc-900 px-2 py-1.5 text-xs text-zinc-100"
+                    />
+                    <div className="flex gap-2">
+                      <button
+                        type="submit"
+                        disabled={isPending}
+                        className="rounded bg-zinc-100 px-3 py-1.5 text-xs font-medium text-zinc-950 disabled:opacity-50"
+                      >
+                        Guardar
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setEditingExecId(null)}
+                        className="rounded border border-zinc-700 px-3 py-1.5 text-xs text-zinc-300"
+                      >
+                        Cancelar
+                      </button>
+                    </div>
+                  </form>
+                )}
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
+    </section>
+  );
+}

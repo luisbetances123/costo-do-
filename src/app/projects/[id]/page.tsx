@@ -9,6 +9,11 @@ import {
   type LedgerCostItem,
   type LedgerSummaryRow,
 } from '@/components/projects/budget-ledger-panel'
+import {
+  ChangeOrdersPanel,
+  type ChangeOrderRow,
+  type ExecutionRow,
+} from '@/components/projects/change-orders-panel'
 import { updateCostItem, deleteCostItem } from './actions'
 
 type CostItem = {
@@ -66,6 +71,8 @@ async function ProjectDetailContent({
     { data: items, error: itemsError },
     { data: summaries },
     { data: closings },
+    { data: changeOrdersData },
+    { data: executionsData },
   ] = await Promise.all([
     supabase
       .schema('costo')
@@ -87,6 +94,21 @@ async function ProjectDetailContent({
       .eq('project_id', id)
       .order('closed_at', { ascending: false })
       .limit(1),
+    supabase
+      .schema('costo')
+      .from('change_orders')
+      .select('id, code, title, currency, delta_amount, status, cost_item_id, reason, created_at')
+      .eq('project_id', id)
+      .order('created_at', { ascending: false }),
+    supabase
+      .schema('costo')
+      .from('cost_item_executions')
+      .select(
+        'id, cost_item_id, currency, amount, kind, paid_at, ncf_type, ncf_number, supplier_rnc, support_url, support_note'
+      )
+      .eq('project_id', id)
+      .order('paid_at', { ascending: false })
+      .limit(50),
   ])
 
   const costItems = (items ?? []) as CostItem[]
@@ -127,6 +149,32 @@ async function ProjectDetailContent({
       }
     : null
 
+  const changeOrders: ChangeOrderRow[] = (changeOrdersData ?? []).map((oc) => ({
+    id: String(oc.id),
+    code: String(oc.code),
+    title: String(oc.title),
+    currency: oc.currency === 'USD' ? 'USD' : 'DOP',
+    delta_amount: Number(oc.delta_amount),
+    status: oc.status === 'approved' || oc.status === 'rejected' ? oc.status : 'pending',
+    cost_item_id: oc.cost_item_id ? String(oc.cost_item_id) : null,
+    reason: oc.reason ? String(oc.reason) : null,
+    created_at: String(oc.created_at),
+  }))
+
+  const executions: ExecutionRow[] = (executionsData ?? []).map((ex) => ({
+    id: String(ex.id),
+    cost_item_id: String(ex.cost_item_id),
+    currency: ex.currency === 'USD' ? 'USD' : 'DOP',
+    amount: Number(ex.amount),
+    kind: String(ex.kind),
+    paid_at: String(ex.paid_at),
+    ncf_type: ex.ncf_type ? String(ex.ncf_type) : null,
+    ncf_number: ex.ncf_number ? String(ex.ncf_number) : null,
+    supplier_rnc: ex.supplier_rnc ? String(ex.supplier_rnc) : null,
+    support_url: ex.support_url ? String(ex.support_url) : null,
+    support_note: ex.support_note ? String(ex.support_note) : null,
+  }))
+
   return (
     <div className="space-y-6">
       <div className="flex items-center justify-between border-b border-zinc-800 pb-4 gap-4">
@@ -159,6 +207,13 @@ async function ProjectDetailContent({
         summaries={ledgerSummaries}
         items={ledgerItems}
         latestClosing={latestClosing}
+      />
+
+      <ChangeOrdersPanel
+        projectId={project.id}
+        items={ledgerItems}
+        changeOrders={changeOrders}
+        executions={executions}
       />
 
       <CostItemForm projectId={project.id} />
