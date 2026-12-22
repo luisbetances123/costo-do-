@@ -1,9 +1,10 @@
 'use server'
 
 import { revalidatePath } from 'next/cache'
-import { supabase } from '@/lib/supabase'
+import { createClient } from '@/lib/supabase/server'
 
 export async function updateCostItem(formData: FormData) {
+  const supabase = await createClient()
   const id = String(formData.get('id') ?? '').trim()
   const projectId = String(formData.get('project_id') ?? '').trim()
   const concept = String(formData.get('concept') ?? '').trim()
@@ -39,6 +40,7 @@ export async function updateCostItem(formData: FormData) {
 }
 
 export async function deleteCostItem(formData: FormData) {
+  const supabase = await createClient()
   const id = String(formData.get('id') ?? '').trim()
   const projectId = String(formData.get('project_id') ?? '').trim()
 

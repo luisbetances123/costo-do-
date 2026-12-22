@@ -1,7 +1,7 @@
 'use server'
 
 import { revalidatePath } from 'next/cache'
-import { supabase } from '@/lib/supabase'
+import { createClient } from '@/lib/supabase/server'
 
 export type ActionState = {
   error?: string
@@ -12,6 +12,15 @@ export async function createProject(
   _prevState: ActionState,
   formData: FormData
 ): Promise<ActionState> {
+  const supabase = await createClient()
+  const {
+    data: { user },
+    error: authError,
+  } = await supabase.auth.getUser()
+
+  if (authError || !user) {
+    return { error: 'Debes iniciar sesión para crear un proyecto.' }
+  }
   const name = String(formData.get('name') ?? '').trim()
   const status = String(formData.get('status') ?? 'draft').trim()
 
@@ -24,7 +33,7 @@ export async function createProject(
 
   const { error } = await supabase
     .from('projects')
-    .insert({ name, status: normalizedStatus })
+    .insert({ name, status: normalizedStatus, user_id: user.id })
 
   if (error) {
     return { error: error.message }
@@ -38,6 +47,7 @@ export async function createCostItem(
   _prevState: ActionState,
   formData: FormData
 ): Promise<ActionState> {
+  const supabase = await createClient()
   const projectId = String(formData.get('project_id') ?? '').trim()
   const concept = String(formData.get('concept') ?? '').trim()
   const currency = String(formData.get('currency') ?? 'DOP').trim()

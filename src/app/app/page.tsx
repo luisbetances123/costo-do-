@@ -1,7 +1,7 @@
 import { Suspense } from 'react'
 import Link from 'next/link'
 import { logout } from '@/app/login/actions'
-import { supabase } from '@/lib/supabase'
+import { createClient } from '@/lib/supabase/server'
 import { ProjectForm } from '@/components/project-form'
 
 type ProjectRow = {
@@ -31,6 +31,7 @@ const STATUS_LABELS: Record<string, { label: string; classes: string }> = {
 }
 
 async function ProjectsDashboard() {
+  const supabase = await createClient()
   const { data, error } = await supabase
     .from('projects')
     .select('id, name, status, created_at')

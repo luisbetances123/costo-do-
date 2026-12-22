@@ -1,7 +1,7 @@
 import { Suspense } from 'react'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
-import { supabase } from '@/lib/supabase'
+import { createClient } from '@/lib/supabase/server'
 import { CostItemForm } from '@/components/cost-item-form'
 import { CostItemActions } from "@/components/cost-item-actions"
 import { updateCostItem, deleteCostItem } from "./actions"
@@ -27,6 +27,7 @@ async function ProjectDetailContent({
 }: {
   paramsPromise: Promise<{ id: string }>
 }) {
+  const supabase = await createClient()
   const { id } = await paramsPromise
 
   const { data: project, error: projectError } = await supabase
