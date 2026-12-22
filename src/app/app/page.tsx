@@ -1,4 +1,5 @@
 import { Suspense } from 'react'
+import { redirect } from 'next/navigation'
 import Link from 'next/link'
 import { logout } from '@/app/login/actions'
 import { createClient } from '@/lib/supabase/server'
@@ -32,6 +33,10 @@ const STATUS_LABELS: Record<string, { label: string; classes: string }> = {
 
 async function ProjectsDashboard() {
   const supabase = await createClient()
+  const { data: { user } } = await supabase.auth.getUser()
+  if (!user) {
+    redirect('/login')
+  }
   const { data, error } = await supabase
     .from('projects')
     .select('id, name, status, created_at')
@@ -54,15 +59,15 @@ async function ProjectsDashboard() {
       <section className="grid grid-cols-2 sm:grid-cols-3 gap-3">
         <div className="rounded-xl border border-zinc-800 bg-zinc-900/50 p-4">
           <p className="text-xs text-zinc-400">Proyectos totales</p>
-          <p className="text-2xl font-semibold mt-1">{projects.length}</p>
+          <p className="text-2xl font-semibold mt-1 tabular-nums">{projects.length}</p>
         </div>
         <div className="rounded-xl border border-zinc-800 bg-zinc-900/50 p-4">
           <p className="text-xs text-zinc-400">Activos</p>
-          <p className="text-2xl font-semibold mt-1 text-emerald-300">{activeCount}</p>
+          <p className="text-2xl font-semibold mt-1 text-emerald-300 tabular-nums">{activeCount}</p>
         </div>
         <div className="rounded-xl border border-zinc-800 bg-zinc-900/50 p-4 col-span-2 sm:col-span-1">
           <p className="text-xs text-zinc-400">Entorno</p>
-          <p className="text-sm font-medium mt-2 text-zinc-200">Cota · costo</p>
+          <p className="text-sm font-medium mt-2 text-zinc-200">Ledger · costo</p>
         </div>
       </section>
 
