@@ -20,7 +20,7 @@ function formatMoney(amount: number, currency: 'DOP' | 'USD') {
       minimumFractionDigits: 2,
       maximumFractionDigits: 2,
     }).format(amount)
-    return `US${formatted}`
+    return 'US$' + formatted
   }
   return new Intl.NumberFormat('es-DO', {
     style: 'currency',
