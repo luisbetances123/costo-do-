@@ -10,6 +10,9 @@ export async function login(formData: FormData) {
   const email = String(formData.get('email') ?? '').trim()
   const password = String(formData.get('password') ?? '')
 
+  if (!email || !password) {
+    redirect(`/login?error=${encodeURIComponent('Ingresa correo y contraseña.')}`)
+  }
   const { error } = await supabase.auth.signInWithPassword({ email, password })
 
   if (error) {
@@ -26,6 +29,9 @@ export async function signup(formData: FormData) {
   const email = String(formData.get('email') ?? '').trim()
   const password = String(formData.get('password') ?? '')
 
+  if (!email || !password) {
+    redirect(`/login?error=${encodeURIComponent('Ingresa correo y contraseña.')}`)
+  }
   const { error } = await supabase.auth.signUp({ email, password })
 
   if (error) {
