@@ -15,9 +15,16 @@ const INITIAL_ITEMS: DemoItem[] = [
 ]
 
 function formatMoney(amount: number, currency: 'DOP' | 'USD') {
-  return new Intl.NumberFormat(currency === 'DOP' ? 'es-DO' : 'en-US', {
+  if (currency === 'USD') {
+    const formatted = new Intl.NumberFormat('en-US', {
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 2,
+    }).format(amount)
+    return 'US$' + formatted
+  }
+  return new Intl.NumberFormat('es-DO', {
     style: 'currency',
-    currency,
+    currency: 'DOP',
     maximumFractionDigits: 2,
   }).format(amount)
 }
@@ -154,7 +161,7 @@ export function LandingLedgerPreview() {
               >
                 {item.currency}
               </span>
-              <span className="text-[#cbd5e1] truncate">{item.concept}</span>
+              <span className="text-[#cbd5e1] break-words leading-snug">{item.concept}</span>
             </div>
             <span className="text-[#e6edf3] font-mono tabular-nums shrink-0">
               {formatMoney(item.amount, item.currency)}
