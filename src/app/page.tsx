@@ -69,7 +69,7 @@ export default function LandingPage() {
         </header>
       </div>
 
-      <section className="max-w-6xl mx-auto px-6 pt-14 pb-14 sm:pt-20 sm:pb-16">
+      <section className="max-w-6xl mx-auto px-6 pt-14 pb-16 sm:pt-20 sm:pb-24">
         <div className="rounded-3xl border border-[#ded9cf] bg-[#ebe7df] p-7 sm:p-12 grid grid-cols-1 lg:grid-cols-[1.05fr_1fr] gap-10 items-center shadow-sm">
           <div className="space-y-6">
             <p className="text-xs font-mono uppercase tracking-[0.18em] text-emerald-800">
@@ -110,7 +110,7 @@ export default function LandingPage() {
         </div>
       </section>
 
-      <section id="arquitectura" className="max-w-6xl mx-auto px-6 pt-6 pb-20 scroll-mt-24">
+      <section id="arquitectura" className="max-w-6xl mx-auto px-6 pt-4 pb-24 scroll-mt-24">
         <div className="rounded-3xl border border-[#242c38] bg-[#0e1116] text-[#e6edf3] p-7 sm:p-10 space-y-8 shadow-lg">
           <div className="flex flex-wrap items-end justify-between gap-4 border-b border-[#222a36] pb-5">
             <div>
@@ -196,7 +196,7 @@ export default function LandingPage() {
         </div>
       </section>
 
-      <section id="pilares" className="max-w-6xl mx-auto px-6 pt-6 pb-20 scroll-mt-24 grid grid-cols-1 lg:grid-cols-2 gap-6">
+      <section id="pilares" className="max-w-6xl mx-auto px-6 pt-6 pb-24 scroll-mt-24 grid grid-cols-1 lg:grid-cols-2 gap-6">
         {LARGE_CARDS.map((card) => (
           <article
             key={card.eyebrow}
@@ -216,15 +216,15 @@ export default function LandingPage() {
 
             <div className="pt-4 border-t border-[#d6d0c4] flex items-center justify-between text-xs font-mono text-[#6b7280]">
               <span>{card.meta}</span>
-              <Link href="/app" className="text-[#11151b] hover:text-emerald-800">
+              <a href="#comparativa" className="text-[#11151b] hover:text-emerald-800">
                 Explorar →
-              </Link>
+              </a>
             </div>
           </article>
         ))}
       </section>
 
-      <section id="comparativa" className="max-w-6xl mx-auto px-6 pt-6 pb-36 scroll-mt-24">
+      <section id="comparativa" className="max-w-6xl mx-auto px-6 pt-6 pb-24 sm:pb-28 scroll-mt-24">
         <div className="rounded-3xl border border-[#ded9cf] bg-[#ebe7df] overflow-hidden">
           <div className="px-7 sm:px-10 py-6 border-b border-[#d6d0c4] flex flex-wrap items-center justify-between gap-4">
             <div>
@@ -235,13 +235,7 @@ export default function LandingPage() {
                 Hoja de cálculo vs. costo.do
               </h2>
             </div>
-            <Link
-              href="/app"
-              className="rounded-lg bg-[#0e1116] px-4 py-2 text-xs font-mono text-[#e6edf3] hover:bg-[#1a222d]"
-            >
-              Entrar →
-            </Link>
-          </div>
+            </div>
 
           <div className="divide-y divide-[#d6d0c4] text-sm">
             {COMPARISON.map((row) => (
