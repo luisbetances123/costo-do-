@@ -1,6 +1,6 @@
 import { Suspense } from 'react'
 import Link from 'next/link'
-import { notFound } from 'next/navigation'
+import { notFound, redirect } from 'next/navigation'
 import { createClient } from '@/lib/supabase/server'
 import { CostItemForm } from '@/components/cost-item-form'
 import { CostItemActions } from "@/components/cost-item-actions"
@@ -35,6 +35,10 @@ async function ProjectDetailContent({
   paramsPromise: Promise<{ id: string }>
 }) {
   const supabase = await createClient()
+  const { data: { user } } = await supabase.auth.getUser()
+  if (!user) {
+    redirect('/login')
+  }
   const { id } = await paramsPromise
 
   const { data: project, error: projectError } = await supabase
@@ -65,7 +69,7 @@ async function ProjectDetailContent({
     <div className="space-y-6">
       <div className="flex items-center justify-between border-b border-zinc-800 pb-4 gap-4">
         <div>
-          <Link href="/" className="text-xs text-zinc-400 hover:text-zinc-200">
+          <Link href="/app" className="text-xs text-zinc-400 hover:text-zinc-200">
             ← Volver a proyectos
           </Link>
           <h1 className="text-2xl font-semibold tracking-tight mt-1">{project.name}</h1>
@@ -76,13 +80,13 @@ async function ProjectDetailContent({
       <section className="grid grid-cols-1 sm:grid-cols-2 gap-3">
         <div className="rounded-xl border border-zinc-800 bg-zinc-900/50 p-4">
           <p className="text-xs text-zinc-400">Total en DOP</p>
-          <p className="text-2xl font-semibold mt-1 text-emerald-300">
+          <p className="text-2xl font-semibold mt-1 text-emerald-300 tabular-nums">
             {formatMoney(totalDOP, 'DOP')}
           </p>
         </div>
         <div className="rounded-xl border border-zinc-800 bg-zinc-900/50 p-4">
           <p className="text-xs text-zinc-400">Total en USD</p>
-          <p className="text-2xl font-semibold mt-1 text-sky-300">
+          <p className="text-2xl font-semibold mt-1 text-sky-300 tabular-nums">
             {formatMoney(totalUSD, 'USD')}
           </p>
         </div>
