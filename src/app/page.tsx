@@ -63,7 +63,7 @@ export default function LandingPage() {
               href="/app"
               className="rounded-lg bg-[#0e1116] px-4 py-2 text-xs sm:text-sm font-medium text-[#e6edf3] hover:bg-[#1a222d] transition-colors"
             >
-              Abrir /app
+              Entrar
             </Link>
           </nav>
         </header>
@@ -239,7 +239,7 @@ export default function LandingPage() {
               href="/app"
               className="rounded-lg bg-[#0e1116] px-4 py-2 text-xs font-mono text-[#e6edf3] hover:bg-[#1a222d]"
             >
-              Abrir /app →
+              Entrar →
             </Link>
           </div>
 
