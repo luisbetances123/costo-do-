@@ -48,6 +48,14 @@ export async function createCostItem(
   formData: FormData
 ): Promise<ActionState> {
   const supabase = await createClient()
+  const {
+    data: { user },
+    error: authError,
+  } = await supabase.auth.getUser()
+
+  if (authError || !user) {
+    return { error: 'Debes iniciar sesión para registrar una partida.' }
+  }
   const projectId = String(formData.get('project_id') ?? '').trim()
   const concept = String(formData.get('concept') ?? '').trim()
   const currency = String(formData.get('currency') ?? 'DOP').trim()
@@ -59,8 +67,8 @@ export async function createCostItem(
   if (!concept) {
     return { error: 'Escribe un concepto para la partida.' }
   }
-  if (!Number.isFinite(amount) || amount < 0) {
-    return { error: 'Ingresa un monto válido igual o mayor a 0.' }
+  if (!Number.isFinite(amount) || amount <= 0) {
+    return { error: 'Ingresa un monto válido mayor a 0.' }
   }
 
   const normalizedCurrency = currency === 'USD' ? 'USD' : 'DOP'
@@ -79,5 +87,6 @@ export async function createCostItem(
   }
 
   revalidatePath(`/projects/${projectId}`)
+  revalidatePath('/app')
   return { success: true }
 }
