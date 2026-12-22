@@ -1,7 +1,6 @@
 import { Suspense } from 'react'
 import { login, signup } from './actions'
 
-export const dynamic = 'force-dynamic'
 
 async function LoginForm({
   searchParams,
