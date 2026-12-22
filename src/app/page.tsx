@@ -59,6 +59,12 @@ export default function LandingPage() {
             <Link href="#comparativa" className="text-[#4b5563] hover:text-[#171b21] hidden sm:inline">
               Comparativa
             </Link>
+            <Link
+              href="/app"
+              className="rounded-lg bg-[#0e1116] px-4 py-2 text-xs sm:text-sm font-medium text-[#e6edf3] hover:bg-[#1a222d] transition-colors"
+            >
+              Entrar
+            </Link>
           </nav>
         </header>
       </div>
