@@ -3,6 +3,8 @@ import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { supabase } from '@/lib/supabase'
 import { CostItemForm } from '@/components/cost-item-form'
+import { CostItemActions } from "@/components/cost-item-actions"
+import { updateCostItem, deleteCostItem } from "./actions"
 
 type CostItem = {
   id: string
@@ -109,9 +111,22 @@ async function ProjectDetailContent({
                     })}
                   </p>
                 </div>
-                <span className="text-sm font-medium text-zinc-200 tabular-nums">
-                  {formatMoney(Number(item.amount), item.currency)}
-                </span>
+                <div className="flex items-center gap-3">
+                    <span className="text-sm font-medium text-zinc-200 tabular-nums">
+                      {formatMoney(Number(item.amount), item.currency)}
+                    </span>
+                    <CostItemActions
+                      projectId={project.id}
+                      item={{
+                        id: item.id,
+                        concept: item.concept,
+                        amount: Number(item.amount),
+                        currency: item.currency,
+                      }}
+                      onUpdate={updateCostItem}
+                      onDelete={deleteCostItem}
+                    />
+                  </div>
               </li>
             ))}
           </ul>
