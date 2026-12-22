@@ -91,17 +91,17 @@ export function CostItemActions({
             min="0.01"
             value={amount}
             onChange={(e) => setAmount(e.target.value)}
-            className="rounded-lg border border-zinc-700 bg-zinc-950 px-3 py-1.5 text-sm font-mono text-zinc-100"
+            className="rounded-lg border border-zinc-700 bg-zinc-950 px-3 py-1.5 text-sm font-mono tabular-nums text-zinc-100"
             disabled={isPending}
           />
           <select
             value={currency}
             onChange={(e) => setCurrency(e.target.value as Currency)}
-            className="rounded-lg border border-zinc-700 bg-zinc-950 px-2.5 py-1.5 text-sm font-mono text-zinc-100"
+            className="rounded-lg border border-zinc-700 bg-zinc-950 px-2.5 py-1.5 text-sm font-mono tabular-nums text-zinc-100"
             disabled={isPending}
           >
             <option value="DOP">DOP</option>
-            <option value="USD">USD</option>
+            <option value="USD">US$</option>
           </select>
         </div>
 

@@ -25,7 +25,7 @@ export function CostItemForm({ projectId }: { projectId: string }) {
 
       <div className="flex items-center justify-between">
         <h2 className="text-sm font-medium text-zinc-200">Agregar partida de costo</h2>
-        <span className="text-xs text-zinc-500">DOP / USD</span>
+        <span className="text-xs text-zinc-500">DOP / US$</span>
       </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-[1fr_140px_110px_auto] gap-2.5">
@@ -41,19 +41,19 @@ export function CostItemForm({ projectId }: { projectId: string }) {
           type="number"
           name="amount"
           step="0.01"
-          min="0"
+          min="0.01"
           required
           placeholder="0.00"
-          className="rounded-lg border border-zinc-700 bg-zinc-950 px-3 py-2 text-sm text-zinc-100 placeholder:text-zinc-500 focus:border-zinc-400 focus:outline-none"
+          className="rounded-lg border border-zinc-700 bg-zinc-950 px-3 py-2 text-sm font-mono tabular-nums text-zinc-100 placeholder:text-zinc-500 focus:border-zinc-400 focus:outline-none"
         />
 
         <select
           name="currency"
           defaultValue="DOP"
-          className="rounded-lg border border-zinc-700 bg-zinc-950 px-3 py-2 text-sm text-zinc-100 focus:border-zinc-400 focus:outline-none"
+          className="rounded-lg border border-zinc-700 bg-zinc-950 px-3 py-2 text-sm font-mono tabular-nums text-zinc-100 focus:border-zinc-400 focus:outline-none"
         >
           <option value="DOP">DOP</option>
-          <option value="USD">USD</option>
+          <option value="USD">US$</option>
         </select>
 
         <button
