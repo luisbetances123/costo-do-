@@ -69,7 +69,7 @@ export function LandingLedgerPreview() {
   }
 
   return (
-    <div className="rounded-2xl border border-[#242c38] bg-[#141922]/95 p-5 shadow-2xl space-y-4">
+    <div className="rounded-2xl border border-[#242c38] bg-[#141922] p-5 shadow-sm space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#242c38] pb-3">
         <div>
           <p style={{ color: "#cbd5e1" }} className="text-[11px] font-mono uppercase tracking-[0.14em] mb-1">SIMULADOR INTERACTIVO · SIN GUARDAR EN DB</p>
@@ -118,7 +118,7 @@ export function LandingLedgerPreview() {
           value={concept}
           onChange={(e) => setConcept(e.target.value)}
           placeholder="Ej. Cableado eléctrico"
-          className="rounded-lg border border-[#242c38] bg-[#1a222d] px-3 py-2 text-xs text-[#e6edf3] placeholder:text-[#eef3f8]0 focus:border-zinc-500 focus:outline-none"
+          className="rounded-lg border border-[#242c38] bg-[#1a222d] px-3 py-2 text-xs text-[#e6edf3] placeholder:text-[#8b98a6] focus:border-zinc-500 focus:outline-none"
         />
         <input
           type="number"
@@ -127,7 +127,7 @@ export function LandingLedgerPreview() {
           value={amount}
           onChange={(e) => setAmount(e.target.value)}
           placeholder="0.00"
-          className="rounded-lg border border-[#242c38] bg-[#1a222d] px-3 py-2 text-xs text-[#e6edf3] placeholder:text-[#eef3f8]0 tabular-nums focus:border-zinc-500 focus:outline-none"
+          className="rounded-lg border border-[#242c38] bg-[#1a222d] px-3 py-2 text-xs text-[#e6edf3] placeholder:text-[#8b98a6] tabular-nums focus:border-zinc-500 focus:outline-none"
         />
         <select
           value={currency}
