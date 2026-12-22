@@ -254,7 +254,7 @@ export default function LandingPage() {
 
       <footer className="border-t border-[#ded9cf]">
         <div className="max-w-6xl mx-auto px-6 py-7 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs font-mono text-[#6b7280]">
-          <span>costo.do · DOP &amp; USD · Preparando dominio</span>
+          <span>costo.do · DOP / US$ · Preparando dominio</span>
           <Link href="/app" className="text-[#374151] hover:text-[#11151b]">
             Ir a /app →
           </Link>
