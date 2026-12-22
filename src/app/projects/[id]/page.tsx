@@ -3,13 +3,21 @@ import Link from 'next/link'
 import { notFound, redirect } from 'next/navigation'
 import { createClient } from '@/lib/supabase/server'
 import { CostItemForm } from '@/components/cost-item-form'
-import { CostItemActions } from "@/components/cost-item-actions"
-import { updateCostItem, deleteCostItem } from "./actions"
+import { CostItemActions } from '@/components/cost-item-actions'
+import {
+  BudgetLedgerPanel,
+  type LedgerCostItem,
+  type LedgerSummaryRow,
+} from '@/components/projects/budget-ledger-panel'
+import { updateCostItem, deleteCostItem } from './actions'
 
 type CostItem = {
   id: string
   concept: string
   amount: number
+  budget_amount: number | null
+  fx_lock_rate: number | null
+  fx_locked_at: string | null
   currency: 'DOP' | 'USD'
   created_at: string
 }
@@ -35,13 +43,16 @@ async function ProjectDetailContent({
   paramsPromise: Promise<{ id: string }>
 }) {
   const supabase = await createClient()
-  const { data: { user } } = await supabase.auth.getUser()
+  const {
+    data: { user },
+  } = await supabase.auth.getUser()
   if (!user) {
     redirect('/login')
   }
   const { id } = await paramsPromise
 
   const { data: project, error: projectError } = await supabase
+    .schema('costo')
     .from('projects')
     .select('id, name, status, created_at')
     .eq('id', id)
@@ -51,11 +62,32 @@ async function ProjectDetailContent({
     notFound()
   }
 
-  const { data: items, error: itemsError } = await supabase
-    .from('cost_items')
-    .select('id, concept, amount, currency, created_at')
-    .eq('project_id', id)
-    .order('created_at', { ascending: false })
+  const [
+    { data: items, error: itemsError },
+    { data: summaries },
+    { data: closings },
+  ] = await Promise.all([
+    supabase
+      .schema('costo')
+      .from('cost_items')
+      .select('id, concept, amount, budget_amount, fx_lock_rate, fx_locked_at, currency, created_at')
+      .eq('project_id', id)
+      .order('created_at', { ascending: false }),
+    supabase
+      .schema('costo')
+      .from('v_project_budget_vs_actual')
+      .select(
+        'currency, budget_total, committed_total, advance_total, paid_total, variance_amount, execution_pct'
+      )
+      .eq('project_id', id),
+    supabase
+      .schema('costo')
+      .from('project_closings')
+      .select('label, ref_fx_dop_per_usd, closed_at')
+      .eq('project_id', id)
+      .order('closed_at', { ascending: false })
+      .limit(1),
+  ])
 
   const costItems = (items ?? []) as CostItem[]
   const totalDOP = costItems
@@ -64,6 +96,36 @@ async function ProjectDetailContent({
   const totalUSD = costItems
     .filter((i) => i.currency === 'USD')
     .reduce((acc, i) => acc + Number(i.amount), 0)
+
+  const ledgerSummaries: LedgerSummaryRow[] = (summaries ?? []).map((row) => ({
+    currency: row.currency === 'USD' ? 'USD' : 'DOP',
+    budget_total: Number(row.budget_total ?? 0),
+    committed_total: Number(row.committed_total ?? 0),
+    advance_total: Number(row.advance_total ?? 0),
+    paid_total: Number(row.paid_total ?? 0),
+    variance_amount: Number(row.variance_amount ?? 0),
+    execution_pct:
+      row.execution_pct === null || row.execution_pct === undefined
+        ? null
+        : Number(row.execution_pct),
+  }))
+
+  const ledgerItems: LedgerCostItem[] = costItems.map((i) => ({
+    id: i.id,
+    concept: i.concept,
+    currency: i.currency,
+    budget_amount: Number(i.budget_amount ?? i.amount),
+    fx_lock_rate: i.fx_lock_rate === null ? null : Number(i.fx_lock_rate),
+    fx_locked_at: i.fx_locked_at,
+  }))
+
+  const latestClosing = closings?.[0]
+    ? {
+        label: String(closings[0].label),
+        ref_fx_dop_per_usd: Number(closings[0].ref_fx_dop_per_usd),
+        closed_at: String(closings[0].closed_at),
+      }
+    : null
 
   return (
     <div className="space-y-6">
@@ -91,6 +153,13 @@ async function ProjectDetailContent({
           </p>
         </div>
       </section>
+
+      <BudgetLedgerPanel
+        projectId={project.id}
+        summaries={ledgerSummaries}
+        items={ledgerItems}
+        latestClosing={latestClosing}
+      />
 
       <CostItemForm projectId={project.id} />
 
@@ -121,24 +190,25 @@ async function ProjectDetailContent({
                       month: 'short',
                       day: 'numeric',
                     })}
+                    {item.fx_lock_rate ? ` · FX lock ${item.fx_lock_rate}` : ''}
                   </p>
                 </div>
                 <div className="flex items-center gap-3">
-                    <span className="text-sm font-medium text-zinc-200 tabular-nums">
-                      {formatMoney(Number(item.amount), item.currency)}
-                    </span>
-                    <CostItemActions
-                      projectId={project.id}
-                      item={{
-                        id: item.id,
-                        concept: item.concept,
-                        amount: Number(item.amount),
-                        currency: item.currency,
-                      }}
-                      onUpdate={updateCostItem}
-                      onDelete={deleteCostItem}
-                    />
-                  </div>
+                  <span className="text-sm font-medium text-zinc-200 tabular-nums">
+                    {formatMoney(Number(item.amount), item.currency)}
+                  </span>
+                  <CostItemActions
+                    projectId={project.id}
+                    item={{
+                      id: item.id,
+                      concept: item.concept,
+                      amount: Number(item.amount),
+                      currency: item.currency,
+                    }}
+                    onUpdate={updateCostItem}
+                    onDelete={deleteCostItem}
+                  />
+                </div>
               </li>
             ))}
           </ul>
