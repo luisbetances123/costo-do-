@@ -23,7 +23,7 @@ export function ProjectForm() {
     >
       <div className="flex items-center justify-between">
         <h2 className="text-sm font-medium text-zinc-200">Nuevo proyecto</h2>
-        <span className="text-xs text-zinc-500">esquema costo</span>
+        <span className="text-xs text-zinc-500 tabular-nums">esquema costo</span>
       </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-[1fr_160px_auto] gap-2.5">
