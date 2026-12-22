@@ -1,5 +1,6 @@
 import { Suspense } from 'react'
 import Link from 'next/link'
+import { logout } from '@/app/login/actions'
 import { supabase } from '@/lib/supabase'
 import { ProjectForm } from '@/components/project-form'
 
@@ -126,9 +127,19 @@ export default function AppDashboardPage() {
               Control de proyectos y costos · Supabase <code className="text-zinc-200">costo</code>
             </p>
           </div>
-          <span className="text-xs px-2.5 py-1 rounded-full bg-emerald-950 text-emerald-300 border border-emerald-800">
+          <div className="flex items-center gap-2.5">
+            <span className="text-xs px-2.5 py-1 rounded-full bg-emerald-950 text-emerald-300 border border-emerald-800">
             Producción
           </span>
+            <form action={logout}>
+              <button
+                type="submit"
+                className="text-xs px-3 py-1 rounded-lg border border-zinc-700 bg-zinc-900 text-zinc-200 hover:bg-zinc-800 transition-colors cursor-pointer"
+              >
+                Cerrar sesión
+              </button>
+            </form>
+          </div>
         </header>
 
         <Suspense
