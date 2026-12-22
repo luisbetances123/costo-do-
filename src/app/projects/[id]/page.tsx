@@ -14,6 +14,10 @@ import {
   type ChangeOrderRow,
   type ExecutionRow,
 } from '@/components/projects/change-orders-panel'
+import {
+  LedgerAuditExportPanel,
+  type ClosingAuditRow,
+} from '@/components/projects/ledger-audit-export-panel'
 import { updateCostItem, deleteCostItem } from './actions'
 
 type CostItem = {
@@ -70,7 +74,7 @@ async function ProjectDetailContent({
   const [
     { data: items, error: itemsError },
     { data: summaries },
-    { data: closings },
+    { data: closingsData },
     { data: changeOrdersData },
     { data: executionsData },
   ] = await Promise.all([
@@ -90,10 +94,10 @@ async function ProjectDetailContent({
     supabase
       .schema('costo')
       .from('project_closings')
-      .select('label, ref_fx_dop_per_usd, closed_at')
+      .select('id, label, ref_fx_dop_per_usd, notes, closed_at')
       .eq('project_id', id)
       .order('closed_at', { ascending: false })
-      .limit(1),
+      .limit(20),
     supabase
       .schema('costo')
       .from('change_orders')
@@ -141,11 +145,19 @@ async function ProjectDetailContent({
     fx_locked_at: i.fx_locked_at,
   }))
 
-  const latestClosing = closings?.[0]
+  const closings: ClosingAuditRow[] = (closingsData ?? []).map((c) => ({
+    id: String(c.id),
+    label: String(c.label),
+    ref_fx_dop_per_usd: Number(c.ref_fx_dop_per_usd),
+    notes: c.notes ? String(c.notes) : null,
+    closed_at: String(c.closed_at),
+  }))
+
+  const latestClosing = closings[0]
     ? {
-        label: String(closings[0].label),
-        ref_fx_dop_per_usd: Number(closings[0].ref_fx_dop_per_usd),
-        closed_at: String(closings[0].closed_at),
+        label: closings[0].label,
+        ref_fx_dop_per_usd: closings[0].ref_fx_dop_per_usd,
+        closed_at: closings[0].closed_at,
       }
     : null
 
@@ -214,6 +226,15 @@ async function ProjectDetailContent({
         items={ledgerItems}
         changeOrders={changeOrders}
         executions={executions}
+      />
+
+      <LedgerAuditExportPanel
+        projectName={project.name}
+        summaries={ledgerSummaries}
+        items={ledgerItems}
+        changeOrders={changeOrders}
+        executions={executions}
+        closings={closings}
       />
 
       <CostItemForm projectId={project.id} />
