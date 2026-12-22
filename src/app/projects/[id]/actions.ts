@@ -221,3 +221,167 @@ export async function closeProjectPeriod(rawInput: unknown) {
   revalidatePath(`/projects/${input.projectId}`);
   return { ok: true as const, closingId: closing.id };
 }
+
+const createChangeOrderSchema = z.object({
+  projectId: z.string().uuid(),
+  costItemId: z.string().uuid().optional().nullable(),
+  code: z.string().trim().min(2).max(32),
+  title: z.string().trim().min(2).max(160),
+  currency: z.enum(['DOP', 'USD']),
+  deltaAmount: z.coerce.number().finite().refine((v) => Math.abs(v) >= 0.01, {
+    message: 'El delta debe ser al menos 0.01 en valor absoluto',
+  }),
+  reason: z.string().trim().max(400).optional(),
+});
+
+export async function createChangeOrder(rawInput: unknown) {
+  const parsed = createChangeOrderSchema.safeParse(rawInput);
+  if (!parsed.success) {
+    return { ok: false as const, error: parsed.error.issues[0]?.message ?? 'OC inválida' };
+  }
+
+  const supabase = await createClient();
+  const {
+    data: { user },
+    error: authError,
+  } = await supabase.auth.getUser();
+
+  if (authError || !user) {
+    return { ok: false as const, error: 'Sesión no válida' };
+  }
+
+  const input = parsed.data;
+
+  if (input.costItemId) {
+    const { data: item, error: itemError } = await supabase
+      .schema('costo')
+      .from('cost_items')
+      .select('id, currency')
+      .eq('id', input.costItemId)
+      .eq('project_id', input.projectId)
+      .single();
+
+    if (itemError || !item) {
+      return { ok: false as const, error: 'Partida no encontrada en el proyecto' };
+    }
+    if (item.currency.toUpperCase() !== input.currency) {
+      return {
+        ok: false as const,
+        error: `La OC (${input.currency}) no coincide con el libro de la partida (${item.currency.toUpperCase()}).`,
+      };
+    }
+  }
+
+  const { error } = await supabase
+    .schema('costo')
+    .from('change_orders')
+    .insert({
+      project_id: input.projectId,
+      cost_item_id: input.costItemId ?? null,
+      code: input.code.toUpperCase(),
+      title: input.title,
+      currency: input.currency,
+      delta_amount: input.deltaAmount,
+      status: 'pending',
+      reason: input.reason || null,
+      created_by: user.id,
+    });
+
+  if (error) {
+    return { ok: false as const, error: 'No se pudo crear la orden de cambio (¿código duplicado?)' };
+  }
+
+  revalidatePath(`/projects/${input.projectId}`);
+  return { ok: true as const };
+}
+
+const reviewChangeOrderSchema = z.object({
+  projectId: z.string().uuid(),
+  changeOrderId: z.string().uuid(),
+  decision: z.enum(['approved', 'rejected']),
+});
+
+export async function reviewChangeOrder(rawInput: unknown) {
+  const parsed = reviewChangeOrderSchema.safeParse(rawInput);
+  if (!parsed.success) {
+    return { ok: false as const, error: 'Decisión inválida' };
+  }
+
+  const supabase = await createClient();
+  const {
+    data: { user },
+    error: authError,
+  } = await supabase.auth.getUser();
+
+  if (authError || !user) {
+    return { ok: false as const, error: 'Sesión no válida' };
+  }
+
+  const { projectId, changeOrderId, decision } = parsed.data;
+
+  const { error } = await supabase
+    .schema('costo')
+    .from('change_orders')
+    .update({
+      status: decision,
+      approved_by: decision === 'approved' ? user.id : null,
+      approved_at: decision === 'approved' ? new Date().toISOString() : null,
+    })
+    .eq('id', changeOrderId)
+    .eq('project_id', projectId);
+
+  if (error) {
+    return { ok: false as const, error: 'No se pudo actualizar el estado de la OC' };
+  }
+
+  revalidatePath(`/projects/${projectId}`);
+  return { ok: true as const };
+}
+
+const updateSupportSchema = z.object({
+  projectId: z.string().uuid(),
+  executionId: z.string().uuid(),
+  ncfType: z.string().trim().max(10).optional(),
+  ncfNumber: z.string().trim().max(25).optional(),
+  supplierRnc: z.string().trim().max(20).optional(),
+  supportUrl: z.string().trim().url().max(500).optional().or(z.literal('')),
+  supportNote: z.string().trim().max(300).optional(),
+});
+
+export async function updateExecutionSupport(rawInput: unknown) {
+  const parsed = updateSupportSchema.safeParse(rawInput);
+  if (!parsed.success) {
+    return { ok: false as const, error: parsed.error.issues[0]?.message ?? 'Soporte inválido' };
+  }
+
+  const supabase = await createClient();
+  const {
+    data: { user },
+    error: authError,
+  } = await supabase.auth.getUser();
+
+  if (authError || !user) {
+    return { ok: false as const, error: 'Sesión no válida' };
+  }
+
+  const d = parsed.data;
+  const { error } = await supabase
+    .schema('costo')
+    .from('cost_item_executions')
+    .update({
+      ncf_type: d.ncfType ? d.ncfType.toUpperCase() : null,
+      ncf_number: d.ncfNumber ? d.ncfNumber.toUpperCase() : null,
+      supplier_rnc: d.supplierRnc ? d.supplierRnc.replace(/\D/g, '') : null,
+      support_url: d.supportUrl || null,
+      support_note: d.supportNote || null,
+    })
+    .eq('id', d.executionId)
+    .eq('project_id', d.projectId);
+
+  if (error) {
+    return { ok: false as const, error: 'No se pudo guardar el soporte NCF' };
+  }
+
+  revalidatePath(`/projects/${d.projectId}`);
+  return { ok: true as const };
+}
