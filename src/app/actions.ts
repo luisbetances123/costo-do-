@@ -58,6 +58,7 @@ export async function createCostItem(
   }
   const projectId = String(formData.get('project_id') ?? '').trim()
   const concept = String(formData.get('concept') ?? '').trim()
+  const chapter = String(formData.get('chapter') ?? 'General').trim() || 'General'
   const currency = String(formData.get('currency') ?? 'DOP').trim()
   const amount = Number(formData.get('amount'))
 
@@ -78,6 +79,7 @@ export async function createCostItem(
     .insert({
       project_id: projectId,
       concept,
+      chapter,
       amount,
       currency: normalizedCurrency,
     })

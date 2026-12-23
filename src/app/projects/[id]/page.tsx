@@ -64,7 +64,7 @@ async function ProjectDetailContent({
   const { data: project, error: projectError } = await supabase
     .schema('costo')
     .from('projects')
-    .select('id, name, status, created_at')
+    .select('id, name, status, budget_locked, created_at')
     .eq('id', id)
     .single()
 
@@ -82,7 +82,7 @@ async function ProjectDetailContent({
     supabase
       .schema('costo')
       .from('cost_items')
-      .select('id, concept, amount, budget_amount, fx_lock_rate, fx_locked_at, currency, created_at')
+      .select('id, concept, chapter, amount, budget_amount, fx_lock_rate, fx_locked_at, currency, created_at')
       .eq('project_id', id)
       .order('created_at', { ascending: false }),
     supabase
@@ -196,20 +196,20 @@ async function ProjectDetailContent({
             ← Volver a proyectos
           </Link>
           <h1 className="text-2xl font-semibold tracking-tight mt-1">{project.name}</h1>
-          <p className="text-xs text-[var(--text-muted)] mt-0.5">Estado: {project.status}</p>
+          <p className="text-xs text-[var(--text-muted)] mt-0.5 flex items-center gap-2 flex-wrap"><span>Estado: {project.status}</span><span>·</span><span className="font-medium text-[var(--text-primary)]">{(project as { budget_locked?: boolean }).budget_locked ? "Presupuesto bloqueado" : "Presupuesto en borrador"}</span></p>
         </div>
       </div>
 
       <section className="grid grid-cols-1 sm:grid-cols-2 gap-3">
         <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4">
           <p className="text-xs text-[var(--text-secondary)]">Total en DOP</p>
-          <p className="text-2xl font-semibold mt-1 text-emerald-300 tabular-nums">
+          <p className="text-2xl font-semibold mt-1 text-emerald-700 tabular-nums">
             {formatMoney(totalDOP, 'DOP')}
           </p>
         </div>
         <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4">
           <p className="text-xs text-[var(--text-secondary)]">Total en USD</p>
-          <p className="text-2xl font-semibold mt-1 text-sky-300 tabular-nums">
+          <p className="text-2xl font-semibold mt-1 text-sky-700 tabular-nums">
             {formatMoney(totalUSD, 'USD')}
           </p>
         </div>
@@ -253,7 +253,7 @@ async function ProjectDetailContent({
             Aún no hay partidas registradas en este proyecto.
           </div>
         ) : (
-          <ul className="divide-y divide-zinc-800/80">
+          <ul className="divide-y divide-[var(--border-subtle)]">
             {costItems.map((item) => (
               <li
                 key={item.id}
@@ -262,6 +262,9 @@ async function ProjectDetailContent({
                 <div>
                   <p className="text-sm font-medium text-[var(--text-primary)]">{item.concept}</p>
                   <p className="text-xs text-[var(--text-muted)]">
+                    <span className="inline-flex items-center rounded-md border border-[var(--border-subtle)] bg-[var(--bg-subtle)] px-1.5 py-0.5 mr-2 text-[11px] font-medium text-[var(--text-secondary)]">
+                      {(item as { chapter?: string | null }).chapter || 'General'}
+                    </span>
                     {new Date(item.created_at).toLocaleDateString('es-DO', {
                       year: 'numeric',
                       month: 'short',
