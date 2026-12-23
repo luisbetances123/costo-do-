@@ -157,7 +157,7 @@ export function ChangeOrdersPanel({
       {feedback && (
         <p
           className={`text-sm ${
-            feedback.type === 'ok' ? 'text-emerald-400' : 'text-red-400'
+            feedback.type === 'ok' ? 'text-[var(--accent-dop)]' : 'text-rose-700 dark:text-rose-400'
           }`}
         >
           {feedback.msg}
@@ -167,9 +167,9 @@ export function ChangeOrdersPanel({
       <div className="grid gap-4 lg:grid-cols-2">
         <form
           onSubmit={handleCreateOC}
-          className="space-y-3 rounded-xl border border-zinc-800 bg-zinc-950 p-4 text-sm"
+          className="space-y-3 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] shadow-xs p-4 text-sm"
         >
-          <h3 className="font-medium text-zinc-100">Nueva orden de cambio (OC)</h3>
+          <h3 className="font-medium text-[var(--text-primary)]">Nueva orden de cambio (OC)</h3>
 
           <div className="grid grid-cols-3 gap-2">
             <input
@@ -180,7 +180,7 @@ export function ChangeOrdersPanel({
               placeholder="Código (OC-01)"
               value={code}
               onChange={(e) => setCode(e.target.value)}
-              className="rounded border border-zinc-800 bg-zinc-900 px-3 py-2 text-zinc-100 uppercase"
+              className="rounded-md border border-[var(--border-subtle)] bg-[var(--bg-subtle)] px-3 py-2 text-[var(--text-primary)] uppercase"
             />
             <input
               type="text"
@@ -190,14 +190,14 @@ export function ChangeOrdersPanel({
               placeholder="Título de la OC"
               value={title}
               onChange={(e) => setTitle(e.target.value)}
-              className="col-span-2 rounded border border-zinc-800 bg-zinc-900 px-3 py-2 text-zinc-100"
+              className="col-span-2 rounded-md border border-[var(--border-subtle)] bg-[var(--bg-subtle)] px-3 py-2 text-[var(--text-primary)]"
             />
           </div>
 
           <select
             value={costItemId}
             onChange={(e) => setCostItemId(e.target.value)}
-            className="w-full rounded border border-zinc-800 bg-zinc-900 px-3 py-2 text-zinc-100"
+            className="w-full rounded-md border border-[var(--border-subtle)] bg-[var(--bg-subtle)] px-3 py-2 text-[var(--text-primary)]"
           >
             {items.map((it) => (
               <option key={it.id} value={it.id}>
@@ -214,7 +214,7 @@ export function ChangeOrdersPanel({
               placeholder={`Delta ${selectedCurrency} (ej. 500 o -200)`}
               value={deltaAmount}
               onChange={(e) => setDeltaAmount(e.target.value)}
-              className="rounded border border-zinc-800 bg-zinc-900 px-3 py-2 text-zinc-100 tabular-nums"
+              className="rounded-md border border-[var(--border-subtle)] bg-[var(--bg-subtle)] px-3 py-2 text-[var(--text-primary)] tabular-nums"
             />
             <input
               type="text"
@@ -222,43 +222,43 @@ export function ChangeOrdersPanel({
               placeholder="Motivo (opcional)"
               value={reason}
               onChange={(e) => setReason(e.target.value)}
-              className="rounded border border-zinc-800 bg-zinc-900 px-3 py-2 text-zinc-100"
+              className="rounded-md border border-[var(--border-subtle)] bg-[var(--bg-subtle)] px-3 py-2 text-[var(--text-primary)]"
             />
           </div>
 
           <button
             type="submit"
             disabled={isPending || items.length === 0}
-            className="rounded bg-zinc-100 px-4 py-2 text-xs font-medium text-zinc-950 disabled:opacity-50"
+            className="rounded bg-[var(--text-primary)] px-4 py-2 text-xs font-medium text-[var(--bg-surface)] hover:opacity-90 disabled:opacity-50"
           >
             {isPending ? 'Creando...' : 'Crear OC pendiente'}
           </button>
         </form>
 
-        <div className="rounded-xl border border-zinc-800 bg-zinc-950 p-4 text-sm space-y-3">
+        <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] shadow-xs p-4 text-sm space-y-3">
           <div className="flex items-center justify-between">
-            <h3 className="font-medium text-zinc-100">Órdenes de cambio</h3>
-            <span className="text-xs text-zinc-500">{changeOrders.length}</span>
+            <h3 className="font-medium text-[var(--text-primary)]">Órdenes de cambio</h3>
+            <span className="text-xs text-[var(--text-muted)]">{changeOrders.length}</span>
           </div>
 
           {changeOrders.length === 0 ? (
-            <p className="text-xs text-zinc-400">Sin órdenes de cambio registradas.</p>
+            <p className="text-xs text-[var(--text-secondary)]">Sin órdenes de cambio registradas.</p>
           ) : (
-            <ul className="divide-y divide-zinc-800/80 max-h-64 overflow-y-auto">
+            <ul className="divide-y divide-[var(--border-subtle)] max-h-64 overflow-y-auto">
               {changeOrders.map((oc) => (
                 <li key={oc.id} className="py-2.5 flex items-center justify-between gap-2">
                   <div>
-                    <p className="text-xs font-medium text-zinc-100">
+                    <p className="text-xs font-medium text-[var(--text-primary)]">
                       {oc.code} · {oc.title}
                     </p>
-                    <p className="text-[11px] text-zinc-400 tabular-nums">
+                    <p className="text-[11px] text-[var(--text-secondary)] tabular-nums">
                       {fmtMoney(oc.currency, oc.delta_amount)} ·{' '}
                       <span
                         className={
                           oc.status === 'approved'
-                            ? 'text-emerald-400'
+                            ? 'text-[var(--accent-dop)]'
                             : oc.status === 'rejected'
-                            ? 'text-red-400'
+                            ? 'text-rose-700 dark:text-rose-400'
                             : 'text-amber-300'
                         }
                       >
@@ -273,7 +273,7 @@ export function ChangeOrdersPanel({
                         type="button"
                         disabled={isPending}
                         onClick={() => handleDecision(oc.id, 'approved')}
-                        className="rounded border border-emerald-700/60 px-2 py-1 text-[11px] text-emerald-300 hover:bg-emerald-950 disabled:opacity-50"
+                        className="rounded border border-[var(--accent-dop-border)] bg-[var(--accent-dop-bg)] px-2 py-1 text-[11px] font-medium text-[var(--accent-dop)] hover:brightness-95 disabled:opacity-50"
                       >
                         Aprobar
                       </button>
@@ -294,42 +294,42 @@ export function ChangeOrdersPanel({
         </div>
       </div>
 
-      <div className="rounded-xl border border-zinc-800 bg-zinc-950 p-4 text-sm space-y-3">
+      <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] shadow-xs p-4 text-sm space-y-3">
         <div className="flex items-center justify-between">
-          <h3 className="font-medium text-zinc-100">Ejecuciones y soporte NCF</h3>
-          <span className="text-xs text-zinc-500">{executions.length}</span>
+          <h3 className="font-medium text-[var(--text-primary)]">Ejecuciones y soporte NCF</h3>
+          <span className="text-xs text-[var(--text-muted)]">{executions.length}</span>
         </div>
 
         {executions.length === 0 ? (
-          <p className="text-xs text-zinc-400">
+          <p className="text-xs text-[var(--text-secondary)]">
             Registra una ejecución en el panel superior para adjuntar NCF/RNC.
           </p>
         ) : (
-          <ul className="divide-y divide-zinc-800/80">
+          <ul className="divide-y divide-[var(--border-subtle)]">
             {executions.map((ex) => (
               <li key={ex.id} className="py-2.5 space-y-2">
                 <div className="flex items-center justify-between gap-3">
                   <div className="text-xs">
-                    <span className="font-medium text-zinc-100 tabular-nums">
+                    <span className="font-medium text-[var(--text-primary)] tabular-nums">
                       {fmtMoney(ex.currency, ex.amount)}
                     </span>{' '}
-                    <span className="text-zinc-400">
+                    <span className="text-[var(--text-secondary)]">
                       · {ex.kind} · {ex.paid_at}
                     </span>
                     {ex.ncf_number && (
-                      <span className="ml-2 text-emerald-300">
+                      <span className="ml-2 text-[var(--accent-dop)]">
                         NCF: {ex.ncf_type ? `${ex.ncf_type} ` : ''}
                         {ex.ncf_number}
                       </span>
                     )}
                     {ex.supplier_rnc && (
-                      <span className="ml-2 text-zinc-400">RNC: {ex.supplier_rnc}</span>
+                      <span className="ml-2 text-[var(--text-secondary)]">RNC: {ex.supplier_rnc}</span>
                     )}
                   </div>
                   <button
                     type="button"
                     onClick={() => startEditSupport(ex)}
-                    className="rounded border border-zinc-700 px-2 py-1 text-[11px] text-zinc-200 hover:bg-zinc-900"
+                    className="rounded border border-[var(--border-strong)] px-2 py-1 text-[11px] text-[var(--text-primary)] hover:bg-[var(--bg-subtle)]"
                   >
                     {ex.ncf_number ? 'Editar NCF' : 'Adjuntar NCF'}
                   </button>
@@ -343,7 +343,7 @@ export function ChangeOrdersPanel({
                     <select
                       value={ncfType}
                       onChange={(e) => setNcfType(e.target.value)}
-                      className="rounded border border-zinc-800 bg-zinc-900 px-2 py-1.5 text-xs text-zinc-100"
+                      className="rounded-md border border-[var(--border-subtle)] bg-[var(--bg-subtle)] px-2 py-1.5 text-xs text-[var(--text-primary)]"
                     >
                       <option value="B01">B01 Crédito Fiscal</option>
                       <option value="B02">B02 Consumo</option>
@@ -356,41 +356,41 @@ export function ChangeOrdersPanel({
                       placeholder="NCF (ej. B0100000123)"
                       value={ncfNumber}
                       onChange={(e) => setNcfNumber(e.target.value)}
-                      className="rounded border border-zinc-800 bg-zinc-900 px-2 py-1.5 text-xs text-zinc-100 uppercase"
+                      className="rounded-md border border-[var(--border-subtle)] bg-[var(--bg-subtle)] px-2 py-1.5 text-xs text-[var(--text-primary)] uppercase"
                     />
                     <input
                       type="text"
                       placeholder="RNC proveedor"
                       value={supplierRnc}
                       onChange={(e) => setSupplierRnc(e.target.value)}
-                      className="rounded border border-zinc-800 bg-zinc-900 px-2 py-1.5 text-xs text-zinc-100"
+                      className="rounded-md border border-[var(--border-subtle)] bg-[var(--bg-subtle)] px-2 py-1.5 text-xs text-[var(--text-primary)]"
                     />
                     <input
                       type="url"
                       placeholder="URL soporte (opcional)"
                       value={supportUrl}
                       onChange={(e) => setSupportUrl(e.target.value)}
-                      className="rounded border border-zinc-800 bg-zinc-900 px-2 py-1.5 text-xs text-zinc-100"
+                      className="rounded-md border border-[var(--border-subtle)] bg-[var(--bg-subtle)] px-2 py-1.5 text-xs text-[var(--text-primary)]"
                     />
                     <input
                       type="text"
                       placeholder="Nota interna (opcional)"
                       value={supportNote}
                       onChange={(e) => setSupportNote(e.target.value)}
-                      className="sm:col-span-2 lg:col-span-3 rounded border border-zinc-800 bg-zinc-900 px-2 py-1.5 text-xs text-zinc-100"
+                      className="sm:col-span-2 lg:col-span-3 rounded-md border border-[var(--border-subtle)] bg-[var(--bg-subtle)] px-2 py-1.5 text-xs text-[var(--text-primary)]"
                     />
                     <div className="flex gap-2">
                       <button
                         type="submit"
                         disabled={isPending}
-                        className="rounded bg-zinc-100 px-3 py-1.5 text-xs font-medium text-zinc-950 disabled:opacity-50"
+                        className="rounded-md bg-[var(--text-primary)] px-3 py-1.5 text-xs font-medium text-[var(--bg-surface)] transition-opacity hover:opacity-90 disabled:opacity-50"
                       >
                         Guardar
                       </button>
                       <button
                         type="button"
                         onClick={() => setEditingExecId(null)}
-                        className="rounded border border-zinc-700 px-3 py-1.5 text-xs text-zinc-300"
+                        className="rounded border border-[var(--border-strong)] px-3 py-1.5 text-xs text-[var(--text-secondary)]"
                       >
                         Cancelar
                       </button>

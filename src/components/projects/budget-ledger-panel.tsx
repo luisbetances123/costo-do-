@@ -131,29 +131,29 @@ export function BudgetLedgerPanel({
           return (
             <div
               key={curr}
-              className="rounded-lg border border-neutral-800 bg-neutral-950 p-4 tabular-nums"
+              className="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4 tabular-nums"
             >
-              <div className="flex items-center justify-between text-xs uppercase tracking-wider text-neutral-400">
+              <div className="flex items-center justify-between text-xs uppercase tracking-wider text-[var(--text-secondary)]">
                 <span>Libro {curr === 'DOP' ? 'DOP' : 'US$'}</span>
-                <span className={overBudget ? 'text-red-400' : 'text-neutral-400'}>
+                <span className={overBudget ? 'font-medium text-rose-700 dark:text-rose-400' : (curr === 'DOP' ? 'font-medium text-[var(--accent-dop)]' : 'font-medium text-[var(--accent-usd)]')}>
                   {row.execution_pct !== null ? `${row.execution_pct.toFixed(2)}%` : '—'}
                 </span>
               </div>
-              <div className="mt-2 text-xl font-semibold text-neutral-100">
+              <div className="mt-2 text-xl font-semibold text-[var(--text-primary)]">
                 {fmtMoney(curr, row.budget_total)}
               </div>
               <dl className="mt-3 grid grid-cols-3 gap-2 text-xs">
                 <div>
-                  <dt className="text-neutral-500">Ejecutado</dt>
-                  <dd className="text-neutral-200">{fmtMoney(curr, row.paid_total)}</dd>
+                  <dt className="text-[var(--text-muted)]">Ejecutado</dt>
+                  <dd className="text-[var(--text-primary)]">{fmtMoney(curr, row.paid_total)}</dd>
                 </div>
                 <div>
-                  <dt className="text-neutral-500">Anticipos</dt>
-                  <dd className="text-neutral-200">{fmtMoney(curr, row.advance_total)}</dd>
+                  <dt className="text-[var(--text-muted)]">Anticipos</dt>
+                  <dd className="text-[var(--text-primary)]">{fmtMoney(curr, row.advance_total)}</dd>
                 </div>
                 <div>
-                  <dt className="text-neutral-500">Desviación</dt>
-                  <dd className={overBudget ? 'text-red-400' : 'text-emerald-400'}>
+                  <dt className="text-[var(--text-muted)]">Desviación</dt>
+                  <dd className={overBudget ? 'text-rose-700 dark:text-rose-400' : 'text-[var(--accent-dop)]'}>
                     {fmtMoney(curr, row.variance_amount)}
                   </dd>
                 </div>
@@ -166,7 +166,7 @@ export function BudgetLedgerPanel({
       {feedback && (
         <p
           className={`text-sm ${
-            feedback.type === 'ok' ? 'text-emerald-400' : 'text-red-400'
+            feedback.type === 'ok' ? 'text-[var(--accent-dop)]' : 'text-rose-700 dark:text-rose-400'
           }`}
         >
           {feedback.msg}
@@ -176,13 +176,13 @@ export function BudgetLedgerPanel({
       <div className="grid gap-4 lg:grid-cols-2">
         <form
           onSubmit={handleExecutionSubmit}
-          className="space-y-3 rounded-lg border border-neutral-800 bg-neutral-950 p-4 text-sm"
+          className="space-y-3 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4 text-sm"
         >
-          <h3 className="font-medium text-neutral-100">Registrar ejecución</h3>
+          <h3 className="font-medium text-[var(--text-primary)]">Registrar ejecución</h3>
           <select
             value={selectedItem?.id ?? ''}
             onChange={(e) => setSelectedItemId(e.target.value)}
-            className="w-full rounded border border-neutral-800 bg-neutral-900 px-3 py-2 text-neutral-100"
+            className="w-full rounded border border-[var(--border-subtle)] bg-[var(--bg-subtle)] px-3 py-2 text-[var(--text-primary)]"
           >
             {items.map((it) => (
               <option key={it.id} value={it.id}>
@@ -201,12 +201,12 @@ export function BudgetLedgerPanel({
               placeholder="Monto (min 0.01)"
               value={amount}
               onChange={(e) => setAmount(e.target.value)}
-              className="rounded border border-neutral-800 bg-neutral-900 px-3 py-2 text-neutral-100 tabular-nums"
+              className="rounded border border-[var(--border-subtle)] bg-[var(--bg-subtle)] px-3 py-2 text-[var(--text-primary)] tabular-nums"
             />
             <select
               value={kind}
               onChange={(e) => setKind(e.target.value as 'paid' | 'advance' | 'committed')}
-              className="rounded border border-neutral-800 bg-neutral-900 px-3 py-2 text-neutral-100"
+              className="rounded border border-[var(--border-subtle)] bg-[var(--bg-subtle)] px-3 py-2 text-[var(--text-primary)]"
             >
               <option value="paid">Pagado (paid)</option>
               <option value="advance">Anticipo (advance)</option>
@@ -220,7 +220,7 @@ export function BudgetLedgerPanel({
               required
               value={paidAt}
               onChange={(e) => setPaidAt(e.target.value)}
-              className="rounded border border-neutral-800 bg-neutral-900 px-3 py-2 text-neutral-100"
+              className="rounded border border-[var(--border-subtle)] bg-[var(--bg-subtle)] px-3 py-2 text-[var(--text-primary)]"
             />
             <input
               type="number"
@@ -230,11 +230,11 @@ export function BudgetLedgerPanel({
               value={refFx}
               onChange={(e) => setRefFx(e.target.value)}
               placeholder="REF FX DOP/USD"
-              className="rounded border border-neutral-800 bg-neutral-900 px-3 py-2 text-neutral-100 tabular-nums"
+              className="rounded border border-[var(--border-subtle)] bg-[var(--bg-subtle)] px-3 py-2 text-[var(--text-primary)] tabular-nums"
             />
           </div>
 
-          <label className="flex items-center gap-2 text-xs text-neutral-300">
+          <label className="flex items-center gap-2 text-xs text-[var(--text-secondary)]">
             <input
               type="checkbox"
               checked={lockItemFx}
@@ -246,7 +246,7 @@ export function BudgetLedgerPanel({
           <button
             type="submit"
             disabled={isPending || !selectedItem}
-            className="rounded bg-neutral-100 px-4 py-2 text-xs font-medium text-neutral-950 disabled:opacity-50"
+            className="rounded bg-[var(--text-primary)] px-4 py-2 text-xs font-medium text-[var(--bg-surface)] hover:opacity-90 disabled:opacity-50"
           >
             {isPending ? 'Guardando...' : 'Guardar ejecución'}
           </button>
@@ -254,12 +254,12 @@ export function BudgetLedgerPanel({
 
         <form
           onSubmit={handleClosePeriodSubmit}
-          className="space-y-3 rounded-lg border border-neutral-800 bg-neutral-950 p-4 text-sm"
+          className="space-y-3 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4 text-sm"
         >
           <div className="flex items-center justify-between">
-            <h3 className="font-medium text-neutral-100">Cerrar corte / FX lock</h3>
+            <h3 className="font-medium text-[var(--text-primary)]">Cerrar corte / FX lock</h3>
             {latestClosing && (
-              <span className="text-xs text-neutral-400 tabular-nums">
+              <span className="text-xs text-[var(--text-secondary)] tabular-nums">
                 Último: {latestClosing.label} ({latestClosing.ref_fx_dop_per_usd})
               </span>
             )}
@@ -273,7 +273,7 @@ export function BudgetLedgerPanel({
             placeholder="Etiqueta (ej. Corte Diciembre 2026)"
             value={closingLabel}
             onChange={(e) => setClosingLabel(e.target.value)}
-            className="w-full rounded border border-neutral-800 bg-neutral-900 px-3 py-2 text-neutral-100"
+            className="w-full rounded border border-[var(--border-subtle)] bg-[var(--bg-subtle)] px-3 py-2 text-[var(--text-primary)]"
           />
 
           <input
@@ -284,10 +284,10 @@ export function BudgetLedgerPanel({
             value={closingFx}
             onChange={(e) => setClosingFx(e.target.value)}
             placeholder="Tasa REF FX DOP/USD"
-            className="w-full rounded border border-neutral-800 bg-neutral-900 px-3 py-2 text-neutral-100 tabular-nums"
+            className="w-full rounded border border-[var(--border-subtle)] bg-[var(--bg-subtle)] px-3 py-2 text-[var(--text-primary)] tabular-nums"
           />
 
-          <label className="flex items-center gap-2 text-xs text-neutral-300">
+          <label className="flex items-center gap-2 text-xs text-[var(--text-secondary)]">
             <input
               type="checkbox"
               checked={lockUnlockedUsd}
@@ -299,7 +299,7 @@ export function BudgetLedgerPanel({
           <button
             type="submit"
             disabled={isPending}
-            className="rounded border border-neutral-700 px-4 py-2 text-xs font-medium text-neutral-100 hover:bg-neutral-900 disabled:opacity-50"
+            className="rounded border border-[var(--border-strong)] px-4 py-2 text-xs font-medium text-[var(--text-primary)] hover:bg-[var(--bg-subtle)] disabled:opacity-50"
           >
             {isPending ? 'Cerrando...' : 'Registrar corte'}
           </button>

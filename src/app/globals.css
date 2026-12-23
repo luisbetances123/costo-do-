@@ -1,28 +1,67 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --bg-canvas: #F8FAFC;
+  --bg-surface: #FFFFFF;
+  --bg-subtle: #F1F5F9;
+  --border-subtle: #E2E8F0;
+  --border-strong: #CBD5E1;
+  --text-primary: #0F172A;
+  --text-secondary: #475569;
+  --text-muted: #64748B;
+
+  --accent-dop: #047857;
+  --accent-dop-bg: #ECFDF5;
+  --accent-dop-border: #A7F3D0;
+
+  --accent-usd: #1D4ED8;
+  --accent-usd-bg: #EFF6FF;
+  --accent-usd-border: #BFDBFE;
+
+  --accent-fx: #334155;
+  --accent-fx-bg: #F1F5F9;
+  --accent-fx-border: #CBD5E1;
+}
+
+html.dark,
+html[data-theme="dark"] {
+  --bg-canvas: #0F172A;
+  --bg-surface: #111827;
+  --bg-subtle: #1E293B;
+  --border-subtle: #1F2937;
+  --border-strong: #334155;
+  --text-primary: #F1F5F9;
+  --text-secondary: #CBD5E1;
+  --text-muted: #94A3B8;
+
+  --accent-dop: #34D399;
+  --accent-dop-bg: rgba(16, 185, 129, 0.12);
+  --accent-dop-border: rgba(52, 211, 153, 0.35);
+
+  --accent-usd: #60A5FA;
+  --accent-usd-bg: rgba(59, 130, 246, 0.12);
+  --accent-usd-border: rgba(96, 165, 250, 0.35);
+
+  --accent-fx: #CBD5E1;
+  --accent-fx-bg: rgba(148, 163, 184, 0.14);
+  --accent-fx-border: rgba(148, 163, 184, 0.30);
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
+  --color-background: var(--bg-canvas);
+  --color-foreground: var(--text-primary);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+body {
+  background: var(--bg-canvas);
+  color: var(--text-primary);
+  font-family: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
 }
 
 section[id] { scroll-margin-top: 6.5rem; }

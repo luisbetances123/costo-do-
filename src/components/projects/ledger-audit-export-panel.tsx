@@ -177,72 +177,107 @@ export function LedgerAuditExportPanel({
   }
 
   return (
-    <section className="rounded-xl border border-zinc-800 bg-zinc-950 p-4 text-sm space-y-4">
-      <div className="flex flex-wrap items-center justify-between gap-2">
+    <section className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4 text-sm shadow-xs space-y-4">
+      <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h3 className="font-medium text-zinc-100">Exportación y auditoría de cortes</h3>
-          <p className="text-xs text-zinc-400">
+          <h3 className="font-semibold tracking-tight text-[var(--text-primary)]">
+            Exportación y auditoría de cortes
+          </h3>
+          <p className="text-xs text-[var(--text-secondary)]">
             Descarga libros separados (DOP y US$) con partidas, OCs aprobadas y soporte NCF.
           </p>
         </div>
+
         <div className="flex flex-wrap gap-2">
           <button
             type="button"
             onClick={() => handleExportBook('DOP')}
-            className="rounded border border-emerald-700/60 px-3 py-1.5 text-xs text-emerald-300 hover:bg-emerald-950"
+            className="cursor-pointer rounded-md border border-[var(--accent-dop-border)] bg-[var(--accent-dop-bg)] px-3 py-1.5 text-xs font-medium text-[var(--accent-dop)] transition-colors hover:brightness-95 active:brightness-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600/40"
           >
             CSV Libro DOP
           </button>
           <button
             type="button"
             onClick={() => handleExportBook('USD')}
-            className="rounded border border-sky-700/60 px-3 py-1.5 text-xs text-sky-300 hover:bg-sky-950"
+            className="cursor-pointer rounded-md border border-[var(--accent-usd-border)] bg-[var(--accent-usd-bg)] px-3 py-1.5 text-xs font-medium text-[var(--accent-usd)] transition-colors hover:brightness-95 active:brightness-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600/40"
           >
             CSV Libro US$
           </button>
           <button
             type="button"
             onClick={handleExportClosings}
-            className="cursor-pointer rounded border border-zinc-600 bg-zinc-900/70 px-3 py-1.5 text-xs text-zinc-100 transition-colors hover:border-zinc-400 hover:bg-zinc-800 active:bg-zinc-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-400"
+            className="cursor-pointer rounded-md border border-[var(--accent-fx-border)] bg-[var(--accent-fx-bg)] px-3 py-1.5 text-xs font-medium text-[var(--accent-fx)] transition-colors hover:bg-slate-200/80 dark:hover:bg-slate-700/70 active:bg-slate-300/70 dark:active:bg-slate-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-500/40"
           >
             CSV Cortes FX
           </button>
         </div>
       </div>
 
-      {exportedMsg && <p className="text-xs text-emerald-400">{exportedMsg}</p>}
+      {exportedMsg && (
+        <div
+          role="status"
+          className="rounded-md border border-[var(--accent-dop-border)] bg-[var(--accent-dop-bg)] px-3 py-1.5 text-xs font-medium text-[var(--accent-dop)]"
+        >
+          {exportedMsg}
+        </div>
+      )}
 
-      <div className="border-t border-zinc-800/80 pt-3">
-        <div className="flex items-center justify-between mb-2">
-          <h4 className="text-xs font-medium uppercase tracking-wider text-zinc-400">
+      <div className="border-t border-[var(--border-subtle)] pt-3 space-y-2">
+        <div className="flex items-center justify-between">
+          <h4 className="text-xs font-semibold uppercase tracking-wider text-[var(--text-secondary)]">
             Historial de cortes FX
           </h4>
-          <span className="text-xs text-zinc-500">{closings.length}</span>
+          <span className="rounded-full bg-[var(--bg-subtle)] px-2 py-0.5 text-xs font-medium tabular-nums text-[var(--text-secondary)]">
+            {closings.length}
+          </span>
         </div>
 
         {closings.length === 0 ? (
-          <p className="text-xs text-zinc-400">Aún no hay cortes registrados.</p>
+          <p className="rounded-lg border border-dashed border-[var(--border-subtle)] bg-[var(--bg-subtle)]/50 px-3 py-4 text-xs text-[var(--text-muted)]">
+            Aún no hay cortes registrados.
+          </p>
         ) : (
-          <ul className="divide-y divide-zinc-800/80 text-xs">
-            {closings.map((c) => (
-              <li key={c.id} className="py-2 flex items-center justify-between gap-3">
-                <div>
-                  <span className="font-medium text-zinc-100">{c.label}</span>
-                  {c.notes && <span className="ml-2 text-zinc-400">· {c.notes}</span>}
-                </div>
-                <div className="text-right tabular-nums text-zinc-300">
-                  <span>REF {c.ref_fx_dop_per_usd.toFixed(4)}</span>
-                  <span className="ml-3 text-zinc-500">
-                    {new Date(c.closed_at).toLocaleDateString('es-DO', {
-                      year: 'numeric',
-                      month: 'short',
-                      day: 'numeric',
-                    })}
-                  </span>
-                </div>
-              </li>
-            ))}
-          </ul>
+          <div className="max-h-64 overflow-y-auto rounded-lg border border-[var(--border-subtle)]">
+            <table className="w-full border-collapse text-left text-xs">
+              <thead className="sticky top-0 z-10 bg-[var(--bg-subtle)] text-[11px] font-semibold uppercase tracking-wider text-[var(--text-secondary)]">
+                <tr className="border-b border-[var(--border-subtle)]">
+                  <th className="px-3 py-2">Corte</th>
+                  <th className="px-3 py-2">Notas</th>
+                  <th className="px-3 py-2 text-right">Ref. FX</th>
+                  <th className="px-3 py-2 text-right">Cerrado</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-[var(--border-subtle)]">
+                {closings.map((c, idxRow) => (
+                  <tr
+                    key={c.id}
+                    className={
+                      idxRow % 2 === 1
+                        ? 'bg-[var(--bg-subtle)]/45 hover:bg-[var(--bg-subtle)] transition-colors'
+                        : 'bg-[var(--bg-surface)] hover:bg-[var(--bg-subtle)] transition-colors'
+                    }
+                  >
+                    <td className="px-3 py-2 font-medium text-[var(--text-primary)] whitespace-nowrap">
+                      {c.label}
+                    </td>
+                    <td className="px-3 py-2 text-[var(--text-secondary)] max-w-xs truncate">
+                      {c.notes || '—'}
+                    </td>
+                    <td className="px-3 py-2 text-right tabular-nums font-medium text-[var(--text-primary)] whitespace-nowrap">
+                      REF {c.ref_fx_dop_per_usd.toFixed(4)}
+                    </td>
+                    <td className="px-3 py-2 text-right tabular-nums text-[var(--text-muted)] whitespace-nowrap">
+                      {new Date(c.closed_at).toLocaleDateString('es-DO', {
+                        year: 'numeric',
+                        month: 'short',
+                        day: 'numeric',
+                      })}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
         )}
       </div>
     </section>
