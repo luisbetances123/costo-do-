@@ -43,6 +43,19 @@ function downloadCsv(filename: string, headers: string[], rows: unknown[][]) {
   URL.revokeObjectURL(url);
 }
 
+const TIPO_REGISTRO_ES: Record<string, string> = {
+  cost_item: 'partida',
+  change_order_approved: 'orden_cambio_aprobada',
+  execution: 'ejecucion',
+};
+
+const TIPO_O_ESTADO_ES: Record<string, string> = {
+  budget_line: 'linea_presupuesto',
+  approved: 'aprobada',
+  paid: 'pagado',
+  pending: 'pendiente',
+};
+
 export function LedgerAuditExportPanel({
   projectName,
   summaries,
@@ -63,21 +76,22 @@ export function LedgerAuditExportPanel({
     const summary = summaries.find((s) => s.currency === currency);
 
     const headers = [
-      'book_currency',
-      'record_type',
-      'code_or_id',
-      'concept_or_title',
-      'kind_or_status',
-      'date',
-      'amount',
-      'fx_lock_rate',
-      'ncf_type',
-      'ncf_number',
-      'supplier_rnc',
-      'support_url',
-      'budget_total_book',
-      'paid_total_book',
-      'variance_book',
+      'moneda_libro',
+      'tipo_registro',
+      'codigo_o_id',
+      'concepto_o_titulo',
+      'tipo_o_estado',
+      'fecha',
+      'monto',
+      'tasa_fx_bloqueo',
+      'tipo_ncf',
+      'numero_ncf',
+      'rnc_proveedor',
+      'url_soporte',
+      'nota_soporte',
+      'presupuesto_total_libro',
+      'ejecutado_total_libro',
+      'desviacion_libro',
     ];
 
     const rows: unknown[][] = [];
@@ -85,10 +99,10 @@ export function LedgerAuditExportPanel({
     for (const it of currItems) {
       rows.push([
         currency,
-        'cost_item',
+        TIPO_REGISTRO_ES.cost_item,
         it.id,
         it.concept,
-        'budget_line',
+        TIPO_O_ESTADO_ES.budget_line,
         it.fx_locked_at ?? '',
         it.budget_amount,
         it.fx_lock_rate ?? '',
@@ -105,7 +119,7 @@ export function LedgerAuditExportPanel({
     for (const oc of currOCs) {
       rows.push([
         currency,
-        'change_order_approved',
+        TIPO_REGISTRO_ES.change_order_approved,
         oc.code,
         oc.title,
         oc.status,
@@ -125,10 +139,10 @@ export function LedgerAuditExportPanel({
     for (const ex of currExecs) {
       rows.push([
         currency,
-        'execution',
+        TIPO_REGISTRO_ES.execution,
         ex.id,
         ex.support_note ?? ex.kind,
-        ex.kind,
+        TIPO_O_ESTADO_ES[ex.kind] ?? ex.kind,
         ex.paid_at,
         ex.amount,
         '',
@@ -136,6 +150,7 @@ export function LedgerAuditExportPanel({
         ex.ncf_number ?? '',
         ex.supplier_rnc ?? '',
         ex.support_url ?? '',
+        ex.support_note ?? '',
         summary?.budget_total ?? '',
         summary?.paid_total ?? '',
         summary?.variance_amount ?? '',
@@ -147,7 +162,7 @@ export function LedgerAuditExportPanel({
   }
 
   function handleExportClosings() {
-    const headers = ['id', 'label', 'ref_fx_dop_per_usd', 'closed_at', 'notes'];
+    const headers = ['id', 'etiqueta', 'tasa_ref_dop_usd', 'cerrado_en', 'notas'];
     const rows = closings.map((c) => [
       c.id,
       c.label,
