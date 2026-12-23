@@ -19,6 +19,8 @@ import {
   type ClosingAuditRow,
 } from '@/components/projects/ledger-audit-export-panel'
 import { updateCostItem, deleteCostItem } from './actions'
+import { ThemeToggle } from "@/components/theme-toggle";
+
 
 type CostItem = {
   id: string
@@ -189,25 +191,25 @@ async function ProjectDetailContent({
 
   return (
     <div className="space-y-6">
-      <div className="flex items-center justify-between border-b border-zinc-800 pb-4 gap-4">
+      <div className="flex items-center justify-between border-b border-[var(--border-subtle)] pb-4 gap-4">
         <div>
-          <Link href="/app" className="text-xs text-zinc-400 hover:text-zinc-200">
+          <Link href="/app" className="text-xs text-[var(--text-secondary)] hover:text-[var(--text-primary)]">
             ← Volver a proyectos
           </Link>
           <h1 className="text-2xl font-semibold tracking-tight mt-1">{project.name}</h1>
-          <p className="text-xs text-zinc-500 mt-0.5">Estado: {project.status}</p>
+          <p className="text-xs text-[var(--text-muted)] mt-0.5">Estado: {project.status}</p>
         </div>
       </div>
 
       <section className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-        <div className="rounded-xl border border-zinc-800 bg-zinc-900/50 p-4">
-          <p className="text-xs text-zinc-400">Total en DOP</p>
+        <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4">
+          <p className="text-xs text-[var(--text-secondary)]">Total en DOP</p>
           <p className="text-2xl font-semibold mt-1 text-emerald-300 tabular-nums">
             {formatMoney(totalDOP, 'DOP')}
           </p>
         </div>
-        <div className="rounded-xl border border-zinc-800 bg-zinc-900/50 p-4">
-          <p className="text-xs text-zinc-400">Total en USD</p>
+        <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4">
+          <p className="text-xs text-[var(--text-secondary)]">Total en USD</p>
           <p className="text-2xl font-semibold mt-1 text-sky-300 tabular-nums">
             {formatMoney(totalUSD, 'USD')}
           </p>
@@ -239,16 +241,16 @@ async function ProjectDetailContent({
 
       <CostItemForm projectId={project.id} />
 
-      <section className="rounded-xl border border-zinc-800 bg-zinc-900/40 overflow-hidden">
-        <div className="px-4 py-3 border-b border-zinc-800 flex items-center justify-between">
-          <h2 className="text-sm font-medium text-zinc-200">Partidas de costo</h2>
-          <span className="text-xs text-zinc-500">{costItems.length} partidas</span>
+      <section className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] overflow-hidden">
+        <div className="px-4 py-3 border-b border-[var(--border-subtle)] flex items-center justify-between">
+          <h2 className="text-sm font-medium text-[var(--text-primary)]">Partidas de costo</h2>
+          <span className="text-xs text-[var(--text-muted)]">{costItems.length} partidas</span>
         </div>
 
         {itemsError ? (
           <div className="p-4 text-sm text-amber-300">{itemsError.message}</div>
         ) : costItems.length === 0 ? (
-          <div className="p-6 text-sm text-zinc-400">
+          <div className="p-6 text-sm text-[var(--text-secondary)]">
             Aún no hay partidas registradas en este proyecto.
           </div>
         ) : (
@@ -259,8 +261,8 @@ async function ProjectDetailContent({
                 className="px-4 py-3 flex items-center justify-between gap-4"
               >
                 <div>
-                  <p className="text-sm font-medium text-zinc-100">{item.concept}</p>
-                  <p className="text-xs text-zinc-500">
+                  <p className="text-sm font-medium text-[var(--text-primary)]">{item.concept}</p>
+                  <p className="text-xs text-[var(--text-muted)]">
                     {new Date(item.created_at).toLocaleDateString('es-DO', {
                       year: 'numeric',
                       month: 'short',
@@ -270,7 +272,7 @@ async function ProjectDetailContent({
                   </p>
                 </div>
                 <div className="flex items-center gap-3">
-                  <span className="text-sm font-medium text-zinc-200 tabular-nums">
+                  <span className="text-sm font-medium text-[var(--text-primary)] tabular-nums">
                     {formatMoney(Number(item.amount), item.currency)}
                   </span>
                   <CostItemActions
@@ -300,11 +302,11 @@ export default function ProjectDetailPage({
   params: Promise<{ id: string }>
 }) {
   return (
-    <main className="min-h-screen bg-zinc-950 text-zinc-100 p-6 sm:p-10">
+    <main className="min-h-screen bg-[var(--bg-canvas)] text-[var(--text-primary)] p-6 sm:p-10">
       <div className="max-w-4xl mx-auto">
         <Suspense
           fallback={
-            <div className="rounded-xl border border-zinc-800 bg-zinc-900/40 p-5 text-sm text-zinc-400">
+            <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5 text-sm text-[var(--text-secondary)]">
               Cargando detalle del proyecto...
             </div>
           }
