@@ -1,6 +1,5 @@
 import Link from 'next/link'
 import { LandingLedgerPreview } from '@/components/landing-ledger-preview'
-import { ThemeToggle } from "@/components/theme-toggle";
 
 
 const COMPARISON = [
@@ -68,7 +67,6 @@ export default function LandingPage() {
               Entrar
             </Link>
           </nav>
-          <ThemeToggle />
         </header>
       </div>
 
