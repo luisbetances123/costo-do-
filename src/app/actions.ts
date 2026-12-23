@@ -119,3 +119,52 @@ export async function toggleBudgetLock(formData: FormData): Promise<void> {
   revalidatePath(`/projects/${projectId}`)
   revalidatePath('/app')
 }
+
+export interface CsvCostItemRow {
+  concept: string
+  chapter: string
+  amount: number
+  currency: 'DOP' | 'USD'
+}
+
+export async function importCostItemsCsv(
+  projectId: string,
+  rows: CsvCostItemRow[],
+): Promise<{ imported: number; error?: string }> {
+  const supabase = await createClient()
+  const {
+    data: { user },
+    error: authError,
+  } = await supabase.auth.getUser()
+
+  if (authError || !user) {
+    return { imported: 0, error: 'Debes iniciar sesión para importar partidas.' }
+  }
+
+  if (!projectId) {
+    return { imported: 0, error: 'Proyecto inválido.' }
+  }
+
+  const validRows = rows
+    .map((r) => ({
+      project_id: projectId,
+      concept: String(r.concept ?? '').trim(),
+      chapter: String(r.chapter ?? 'General').trim() || 'General',
+      amount: Number(r.amount),
+      currency: r.currency === 'USD' ? 'USD' : 'DOP',
+    }))
+    .filter((r) => r.concept.length > 0 && Number.isFinite(r.amount) && r.amount > 0)
+
+  if (validRows.length === 0) {
+    return { imported: 0, error: 'No hay filas válidas para importar.' }
+  }
+
+  const { error } = await supabase.from('cost_items').insert(validRows)
+  if (error) {
+    return { imported: 0, error: error.message }
+  }
+
+  revalidatePath(`/projects/${projectId}`)
+  revalidatePath('/app')
+  return { imported: validRows.length }
+}

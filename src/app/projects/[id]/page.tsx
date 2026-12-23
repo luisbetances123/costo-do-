@@ -2,6 +2,7 @@ import { Suspense } from 'react'
 import Link from 'next/link'
 import { notFound, redirect } from 'next/navigation'
 import { createClient } from '@/lib/supabase/server'
+import { CsvCostImportPanel } from '@/components/projects/csv-cost-import-panel'
 import { CostItemForm } from '@/components/cost-item-form'
 import { toggleBudgetLock } from '@/app/actions'
 import { CostItemActions } from '@/components/cost-item-actions'
@@ -264,6 +265,8 @@ async function ProjectDetailContent({
         executions={executions}
         closings={closings}
       />
+
+      <CsvCostImportPanel projectId={project.id} />
 
       <CostItemForm projectId={project.id} />
 
