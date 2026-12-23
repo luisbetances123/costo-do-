@@ -141,7 +141,7 @@ export function CostItemActions({
         type="button"
         onClick={() => setEditing(true)}
         disabled={isPending}
-        className="rounded-md border border-zinc-700 bg-zinc-900 px-2.5 py-1 text-xs text-zinc-200 hover:border-zinc-500 cursor-pointer"
+        className="rounded-md border border-[var(--border-strong)] bg-[var(--bg-surface)] px-2.5 py-1 text-xs font-medium text-[var(--text-primary)] hover:bg-[var(--bg-subtle)] cursor-pointer"
       >
         Editar
       </button>
@@ -149,7 +149,7 @@ export function CostItemActions({
         type="button"
         onClick={handleDelete}
         disabled={isPending}
-        className="rounded-md border border-rose-950/80 bg-rose-950/30 px-2.5 py-1 text-xs text-rose-300 hover:bg-rose-950/60 disabled:opacity-50 cursor-pointer"
+        className="rounded-md border border-rose-300 bg-rose-50 px-2.5 py-1 text-xs font-medium text-rose-700 hover:bg-rose-100 disabled:opacity-50 cursor-pointer"
       >
         {isPending ? '...' : 'Borrar'}
       </button>
