@@ -1,266 +1,125 @@
 import Link from 'next/link'
-import { LandingLedgerPreview } from '@/components/landing-ledger-preview'
 
-
-const COMPARISON = [
+const STEPS = [
   {
-    aspect: 'Monedas',
-    spreadsheet: 'Columnas duplicadas y conversiones manuales',
-    ledger: 'Libros separados DOP y USD + referencia visual',
+    step: '01',
+    title: 'Bloquea tu presupuesto base',
+    detail: 'Carga partidas por capítulo (WBS) con CSV o formulario y marca el estado del presupuesto base.',
   },
   {
-    aspect: 'Auditoría',
-    spreadsheet: 'Fórmulas rotas sin saber quién tocó qué',
-    ledger: 'Partidas fechadas con totales recalculados al instante',
+    step: '02',
+    title: 'Separa libros DOP y US$',
+    detail: 'Cada partida, ejecución y OC vive en su moneda original sin mezclas ocultas en el cierre.',
   },
   {
-    aspect: 'Velocidad',
-    spreadsheet: 'Abrir archivo, filtrar, pegar, rezar',
-    ledger: 'Alta directa por proyecto en segundos',
+    step: '03',
+    title: 'Controla cambios y NCF',
+    detail: 'Registra órdenes de cambio, pagos y soporte NCF/RNC vinculados al avance real de obra.',
+  },
+  {
+    step: '04',
+    title: 'Exporta cortes auditables',
+    detail: 'Descarga CSV por libro (DOP y US$) e historial de cortes FX para revisión con dirección o cliente.',
   },
 ]
 
-const LARGE_CARDS = [
+const FAQS = [
   {
-    eyebrow: 'OBRAS Y REMODELACIONES',
-    title: 'Presupuestos de campo con lectura ejecutiva',
-    body: 'Agrupa materiales, terminaciones y contratistas bajo un mismo proyecto sin mezclar pesos dominicanos y dólares en la misma suma.',
-    meta: 'DOP · USD · Supabase',
+    q: '¿Convierte todo automáticamente a una sola moneda?',
+    a: 'No. Mantiene libros separados en DOP y US$ para que el cierre refleje la moneda real de cada compromiso y pago.',
   },
   {
-    eyebrow: 'OPERACIÓN Y CONTROL',
-    title: 'Menos hojas rotas, más criterio en cada partida',
-    body: 'Conserva la agilidad de una app moderna con la disciplina de un libro mayor: fechas, estados y totales recalculados al momento.',
-    meta: 'Next.js · Server Actions',
+    q: '¿Puedo traer mi presupuesto desde Excel o Numbers?',
+    a: 'Sí. Incluye plantilla CSV (concept,chapter,amount,currency) con vista previa antes de importar.',
+  },
+  {
+    q: '¿Qué incluye el piloto gratuito?',
+    a: 'Acceso a proyectos de prueba, control bimoneda, órdenes de cambio, soporte NCF y exportación CSV sin tarjeta.',
   },
 ]
 
-export default function LandingPage() {
+export default function HomePage() {
   return (
-    <main className="min-h-screen scroll-smooth bg-[#f3f1ec] text-[#171b21] selection:bg-emerald-700/15 selection:text-emerald-900">
-      <div className="border-b border-[#ded9cf] bg-[#f3f1ec]/90 backdrop-blur sticky top-0 z-10">
-        <header className="max-w-6xl mx-auto px-6 py-4 flex items-center justify-between gap-4">
-          <div className="flex items-center gap-3">
-            <span className="h-2 w-2 rounded-full bg-emerald-600" />
-            <span className="text-sm font-semibold tracking-tight font-mono text-[#171b21]">
-              costo.do
-            </span>
-            <span className="hidden sm:inline-block text-[11px] font-mono px-2.5 py-0.5 rounded-full border border-[#d6d0c4] bg-[#e8e5de] text-[#4b5563]">
-              Dominio en preparación
-            </span>
-          </div>
-
-          <nav className="flex items-center gap-5 text-sm">
-            <Link href="#arquitectura" className="text-[#4b5563] hover:text-[#171b21] hidden sm:inline">
-              Arquitectura
-            </Link>
-            <Link href="#pilares" className="text-[#4b5563] hover:text-[#171b21] hidden sm:inline">
-              Enfoque
-            </Link>
-            <Link href="#comparativa" className="text-[#4b5563] hover:text-[#171b21] hidden sm:inline">
-              Comparativa
-            </Link>
-            <Link
-              href="/app"
-              className="rounded-lg bg-[#0e1116] px-4 py-2 text-xs sm:text-sm font-medium text-[#e6edf3] hover:bg-[#1a222d] transition-colors"
-            >
-              Entrar
-            </Link>
-          </nav>
-        </header>
-      </div>
-
-      <section className="max-w-6xl mx-auto px-6 pt-14 pb-16 sm:pt-20 sm:pb-24">
-        <div className="rounded-3xl border border-[#ded9cf] bg-[#ebe7df] p-7 sm:p-12 grid grid-cols-1 lg:grid-cols-[1.05fr_1fr] gap-10 items-center shadow-sm">
-          <div className="space-y-6">
-            <p className="text-xs font-mono uppercase tracking-[0.18em] text-emerald-800">
-              Control bimoneda · RD
-            </p>
-
-            <h1 className="text-4xl sm:text-5xl font-semibold tracking-tight leading-[1.06] text-[#11151b]">
-              El pulso de tus costos, con{' '}
-              <span className="text-emerald-700">precisión de ledger</span>.
-            </h1>
-
-            <p className="text-base text-[#4b5563] max-w-xl leading-relaxed">
-              <strong className="text-[#11151b]">costo.do</strong> reúne proyectos y partidas en{' '}
-              <strong className="text-[#11151b]">DOP</strong> y{' '}
-              <strong className="text-[#11151b]">USD</strong> dentro de una interfaz sobria, pensada
-              para avanzar sin el ruido de las hojas de cálculo.
-            </p>
-
-            <div className="flex flex-wrap items-center gap-3 pt-2">
-              <Link
-                href="/app"
-                className="rounded-lg bg-[#0e1116] px-5 py-2.5 text-sm font-medium text-[#e6edf3] hover:bg-[#1a222d] transition-colors"
-              >
-                Entrar al panel real
-              </Link>
-              <Link
-                href="#arquitectura"
-                className="rounded-lg border border-[#cec7ba] bg-[#f3f1ec] px-4 py-2.5 text-sm text-[#374151] hover:border-[#b5ad9e] transition-colors"
-              >
-                Ver arquitectura
-              </Link>
-            </div>
-          </div>
-
-          <div className="rounded-2xl bg-[#0e1116] p-1 shadow-xl border border-[#242c38]">
-            <LandingLedgerPreview />
-          </div>
+    <div className="space-y-16 py-6">
+      <section className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-8 sm:p-12 space-y-6">
+        <div className="inline-flex items-center rounded-full border border-[var(--border-strong)] bg-[var(--bg-canvas)] px-3 py-1 text-xs font-medium text-[var(--text-secondary)]">
+          Control de costos de obra · República Dominicana
         </div>
-      </section>
 
-      <section id="arquitectura" className="max-w-6xl mx-auto px-6 pt-4 pb-24 scroll-mt-24">
-        <div className="rounded-3xl border border-[#242c38] bg-[#0e1116] text-[#e6edf3] p-7 sm:p-10 space-y-8 shadow-lg">
-          <div className="flex flex-wrap items-end justify-between gap-4 border-b border-[#222a36] pb-5">
-            <div>
-              <p className="text-xs font-mono uppercase tracking-[0.16em] text-[#768390]">
-                Esquema · Flujo del ledger
-              </p>
-              <h2 className="text-2xl font-semibold tracking-tight text-[#eef3f8] mt-1">
-                Cómo se separan y consolidan tus partidas
-              </h2>
-            </div>
-            <span className="text-[11px] font-mono px-2.5 py-1 rounded border border-[#242c38] bg-[#151a22] text-[#9aa6b2]">
-              ESQUEMA: costo.*
-            </span>
-          </div>
-
-          <div className="grid grid-cols-1 lg:grid-cols-[1fr_auto_1.2fr_auto_1fr] gap-4 items-center">
-            <div className="rounded-2xl border border-[#242c38] bg-[#151a22] p-5 space-y-3">
-              <div className="flex items-center justify-between text-[11px] font-mono text-[#768390]">
-                <span>01 · ENTRADA</span>
-                <span className="text-emerald-300">●</span>
-              </div>
-              <p className="text-base font-medium text-[#eef3f8]">Proyectos</p>
-              <p className="text-xs text-[#9aa6b2] leading-relaxed">
-                Cada obra o presupuesto vive en su propia vista con estado y trazabilidad.
-              </p>
-              <div className="pt-2 border-t border-[#222a36] text-[11px] font-mono text-[#768390]">
-                /app → /projects/[id]
-              </div>
-            </div>
-
-            <div className="hidden lg:flex items-center justify-center text-[#3b4758] font-mono text-xs select-none">
-              ──▸
-            </div>
-
-            <div className="rounded-2xl border border-[#2e3a4b] bg-[#181f29] p-5 space-y-4">
-              <div className="flex items-center justify-between text-[11px] font-mono text-[#9aa6b2]">
-                <span>02 · MOTOR BIMONEDA</span>
-                <span>SEPARADO</span>
-              </div>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <div className="rounded-xl border border-emerald-900/60 bg-emerald-950/25 p-3.5 space-y-1">
-                  <p className="text-[11px] font-mono text-emerald-300">LIBRO DOP</p>
-                  <p className="text-sm font-medium text-[#e6edf3]">RD$ nativo</p>
-                  <p className="text-[11px] text-[#768390]">Sin mezclar divisas</p>
-                </div>
-                <div className="rounded-xl border border-sky-900/60 bg-sky-950/25 p-3.5 space-y-1">
-                  <p className="text-[11px] font-mono text-sky-300">LIBRO USD</p>
-                  <p className="text-sm font-medium text-[#e6edf3]">US$ nativo</p>
-                  <p className="text-[11px] text-[#768390]">Referencia aparte</p>
-                </div>
-              </div>
-              <div className="text-[11px] font-mono text-[#768390] flex items-center justify-between pt-1">
-                <span>REF FX visual</span>
-                <span>costo.cost_items</span>
-              </div>
-            </div>
-
-            <div className="hidden lg:flex items-center justify-center text-[#3b4758] font-mono text-xs select-none">
-              ──▸
-            </div>
-
-            <div className="rounded-2xl border border-[#242c38] bg-[#151a22] p-5 space-y-3">
-              <div className="flex items-center justify-between text-[11px] font-mono text-[#768390]">
-                <span>03 · SALIDA</span>
-                <span>TICKET</span>
-              </div>
-              <p className="text-base font-medium text-[#eef3f8]">Resumen de cierre</p>
-              <div className="space-y-1.5 text-xs font-mono border-y border-dashed border-[#2a3444] py-2.5 text-[#cbd5e1]">
-                <div className="flex justify-between">
-                  <span className="text-[#768390]">DOP</span>
-                  <span>RD$40,000.00</span>
-                </div>
-                <div className="flex justify-between">
-                  <span className="text-[#768390]">USD</span>
-                  <span>$200.00</span>
-                </div>
-              </div>
-              <div className="text-[11px] font-mono text-[#768390]">
-                Listo para exportación futura
-              </div>
-            </div>
-          </div>
+        <div className="space-y-3 max-w-3xl">
+          <h1 className="text-3xl sm:text-5xl font-semibold tracking-tight text-[var(--text-primary)]">
+            Cierre bimoneda de obra sin que Excel se rompa.
+          </h1>
+          <p className="text-base sm:text-lg text-[var(--text-secondary)]">
+            Presupuesto base bloqueable, capítulos WBS, órdenes de cambio, soporte NCF y libros separados en DOP y US$ en un solo flujo.
+          </p>
         </div>
-      </section>
 
-      <section id="pilares" className="max-w-6xl mx-auto px-6 pt-6 pb-24 scroll-mt-24 grid grid-cols-1 lg:grid-cols-2 gap-6">
-        {LARGE_CARDS.map((card) => (
-          <article
-            key={card.eyebrow}
-            className="rounded-3xl border border-[#ded9cf] bg-[#ebe7df] p-8 sm:p-10 flex flex-col justify-between gap-8 min-h-[260px]"
+        <div className="flex flex-wrap items-center gap-3">
+          <Link
+            href="/app"
+            className="rounded-lg bg-[var(--text-primary)] px-5 py-2.5 text-sm font-medium text-[var(--bg-canvas)] hover:opacity-90"
           >
-            <div className="space-y-4">
-              <p className="text-xs font-mono uppercase tracking-[0.16em] text-[#6b7280]">
-                {card.eyebrow}
-              </p>
-              <h2 className="text-2xl font-semibold tracking-tight text-[#11151b]">
-                {card.title}
-              </h2>
-              <p className="text-sm sm:text-base text-[#4b5563] leading-relaxed">
-                {card.body}
-              </p>
-            </div>
-
-            <div className="pt-4 border-t border-[#d6d0c4] flex items-center justify-between text-xs font-mono text-[#6b7280]">
-              <span>{card.meta}</span>
-              <a href="#comparativa" className="text-[#11151b] hover:text-emerald-800">
-                Explorar →
-              </a>
-            </div>
-          </article>
-        ))}
-      </section>
-
-      <section id="comparativa" className="max-w-6xl mx-auto px-6 pt-6 pb-24 sm:pb-28 scroll-mt-24">
-        <div className="rounded-3xl border border-[#ded9cf] bg-[#ebe7df] overflow-hidden">
-          <div className="px-7 sm:px-10 py-6 border-b border-[#d6d0c4] flex flex-wrap items-center justify-between gap-4">
-            <div>
-              <p className="text-xs font-mono uppercase tracking-[0.16em] text-[#6b7280]">
-                Comparativa
-              </p>
-              <h2 className="text-xl sm:text-2xl font-semibold text-[#11151b] mt-1">
-                Hoja de cálculo vs. costo.do
-              </h2>
-            </div>
-            </div>
-
-          <div className="divide-y divide-[#d6d0c4] text-sm">
-            {COMPARISON.map((row) => (
-              <div
-                key={row.aspect}
-                className="px-7 sm:px-10 py-5 grid grid-cols-1 md:grid-cols-[170px_1fr_1fr] gap-3 items-start"
-              >
-                <span className="font-mono text-xs text-[#4b5563] uppercase">{row.aspect}</span>
-                <span className="text-[#6b7280]">{row.spreadsheet}</span>
-                <span className="text-[#11151b] font-medium">{row.ledger}</span>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      <footer className="border-t border-[#ded9cf]">
-        <div className="max-w-6xl mx-auto px-6 py-7 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs font-mono text-[#6b7280]">
-          <span>costo.do · DOP / US$ · Preparando dominio</span>
-          <Link href="/app" className="text-[#374151] hover:text-[#11151b]">
-            Ir a /app →
+            Iniciar piloto gratuito
+          </Link>
+          <Link
+            href="/login"
+            className="rounded-lg border border-[var(--border-strong)] bg-[var(--bg-canvas)] px-5 py-2.5 text-sm font-medium text-[var(--text-primary)] hover:bg-[var(--bg-subtle)]"
+          >
+            Iniciar sesión
           </Link>
         </div>
-      </footer>
-    </main>
+      </section>
+
+      <section className="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-6 space-y-2">
+          <p className="text-xs font-medium uppercase tracking-wide text-[var(--text-muted)]">El problema</p>
+          <h2 className="text-lg font-semibold text-[var(--text-primary)]">
+            Hojas sueltas, tasas mezcladas y cierres tardíos
+          </h2>
+          <p className="text-sm text-[var(--text-secondary)]">
+            Cuando compras acero en US$, terminaciones en DOP y apruebas órdenes de cambio en obra, el total combinado esconde sobrecostos hasta el final.
+          </p>
+        </div>
+
+        <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-6 space-y-2">
+          <p className="text-xs font-medium uppercase tracking-wide text-[var(--text-muted)]">Piloto gratuito</p>
+          <h2 className="text-lg font-semibold text-[var(--text-primary)]">
+            Pruébalo con una obra real esta semana
+          </h2>
+          <p className="text-sm text-[var(--text-secondary)]">
+            Importa tus partidas por CSV, alterna el bloqueo del presupuesto base y exporta libros limpios por moneda sin compromiso inicial.
+          </p>
+        </div>
+      </section>
+
+      <section className="space-y-4">
+        <h2 className="text-xl font-semibold text-[var(--text-primary)]">Flujo en 4 pasos</h2>
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          {STEPS.map((item) => (
+            <div
+              key={item.step}
+              className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5 space-y-2"
+            >
+              <span className="text-xs font-mono text-[var(--text-muted)]">{item.step}</span>
+              <h3 className="text-sm font-semibold text-[var(--text-primary)]">{item.title}</h3>
+              <p className="text-xs text-[var(--text-secondary)] leading-relaxed">{item.detail}</p>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      <section className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-6 space-y-4">
+        <h2 className="text-lg font-semibold text-[var(--text-primary)]">Preguntas frecuentes</h2>
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+          {FAQS.map((faq) => (
+            <div key={faq.q} className="space-y-1.5">
+              <h3 className="text-sm font-medium text-[var(--text-primary)]">{faq.q}</h3>
+              <p className="text-xs text-[var(--text-secondary)] leading-relaxed">{faq.a}</p>
+            </div>
+          ))}
+        </div>
+      </section>
+    </div>
   )
 }
