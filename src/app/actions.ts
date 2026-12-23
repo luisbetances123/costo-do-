@@ -92,3 +92,30 @@ export async function createCostItem(
   revalidatePath('/app')
   return { success: true }
 }
+
+export async function toggleBudgetLock(formData: FormData): Promise<void> {
+  const supabase = await createClient()
+  const {
+    data: { user },
+    error: authError,
+  } = await supabase.auth.getUser()
+
+  if (authError || !user) return
+
+  const projectId = String(formData.get('project_id') ?? '').trim()
+  const currentLocked = formData.get('current_locked') === 'true'
+  if (!projectId) return
+
+  const { error } = await supabase
+    .from('projects')
+    .update({ budget_locked: !currentLocked })
+    .eq('id', projectId)
+
+  if (error) {
+    console.error('toggleBudgetLock error:', error.message)
+    return
+  }
+
+  revalidatePath(`/projects/${projectId}`)
+  revalidatePath('/app')
+}

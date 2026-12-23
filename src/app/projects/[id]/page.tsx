@@ -3,6 +3,7 @@ import Link from 'next/link'
 import { notFound, redirect } from 'next/navigation'
 import { createClient } from '@/lib/supabase/server'
 import { CostItemForm } from '@/components/cost-item-form'
+import { toggleBudgetLock } from '@/app/actions'
 import { CostItemActions } from '@/components/cost-item-actions'
 import {
   BudgetLedgerPanel,
@@ -196,8 +197,34 @@ async function ProjectDetailContent({
             ← Volver a proyectos
           </Link>
           <h1 className="text-2xl font-semibold tracking-tight mt-1">{project.name}</h1>
-          <p className="text-xs text-[var(--text-muted)] mt-0.5 flex items-center gap-2 flex-wrap"><span>Estado: {project.status}</span><span>·</span><span className="font-medium text-[var(--text-primary)]">{(project as { budget_locked?: boolean }).budget_locked ? "Presupuesto bloqueado" : "Presupuesto en borrador"}</span></p>
+          <p className="text-xs text-[var(--text-muted)] mt-0.5 flex items-center gap-2 flex-wrap">
+            <span>Estado: {project.status}</span>
+            <span>·</span>
+            <span className="font-medium text-[var(--text-primary)]">
+              {(project as { budget_locked?: boolean }).budget_locked ? "Presupuesto bloqueado" : "Presupuesto en borrador"}
+            </span>
+          </p>
         </div>
+        <form action={toggleBudgetLock}>
+          <input type="hidden" name="project_id" value={project.id} />
+          <input
+            type="hidden"
+            name="current_locked"
+            value={String(Boolean((project as { budget_locked?: boolean }).budget_locked))}
+          />
+          <button
+            type="submit"
+            className={`rounded-lg border px-3 py-1.5 text-xs font-medium transition-colors cursor-pointer ${
+              (project as { budget_locked?: boolean }).budget_locked
+                ? "border-amber-300 bg-amber-50 text-amber-800 hover:bg-amber-100"
+                : "border-[var(--border-strong)] bg-[var(--bg-surface)] text-[var(--text-primary)] hover:bg-[var(--bg-subtle)]"
+            }`}
+          >
+            {(project as { budget_locked?: boolean }).budget_locked
+              ? "Desbloquear presupuesto"
+              : "Bloquear presupuesto base"}
+          </button>
+        </form>
       </div>
 
       <section className="grid grid-cols-1 sm:grid-cols-2 gap-3">
