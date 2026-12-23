@@ -203,7 +203,7 @@ export function LedgerAuditExportPanel({
           <button
             type="button"
             onClick={handleExportClosings}
-            className="rounded border border-zinc-700 px-3 py-1.5 text-xs text-zinc-200 hover:bg-zinc-900"
+            className="cursor-pointer rounded border border-zinc-600 bg-zinc-900/70 px-3 py-1.5 text-xs text-zinc-100 transition-colors hover:border-zinc-400 hover:bg-zinc-800 active:bg-zinc-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-400"
           >
             CSV Cortes FX
           </button>
