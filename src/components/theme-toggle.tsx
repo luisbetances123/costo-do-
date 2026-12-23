@@ -1,52 +1,76 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useSyncExternalStore } from "react";
 
-type ThemeMode = "light" | "dark";
+export type ThemeMode = "light" | "dark";
 
 const STORAGE_KEY = "costo_theme";
+const THEME_EVENT = "costo-theme-change";
 
-function applyTheme(theme: ThemeMode) {
-  const root = document.documentElement;
-  const isDark = theme === "dark";
-  root.classList.toggle("dark", isDark);
-  root.setAttribute("data-theme", theme);
+function applyTheme(mode: ThemeMode) {
+  if (typeof document === "undefined") return;
+  document.documentElement.dataset.theme = mode;
+  document.documentElement.style.colorScheme = mode;
+}
+
+function getSnapshot(): ThemeMode {
+  if (typeof window === "undefined") return "light";
+  try {
+    return window.localStorage.getItem(STORAGE_KEY) === "dark" ? "dark" : "light";
+  } catch {
+    return "light";
+  }
+}
+
+function subscribe(callback: () => void) {
+  if (typeof window === "undefined") return () => {};
+  const onStorage = (event: StorageEvent) => {
+    if (event.key === null || event.key === STORAGE_KEY) callback();
+  };
+  const onCustom = () => callback();
+
+  window.addEventListener("storage", onStorage);
+  window.addEventListener(THEME_EVENT, onCustom);
+  return () => {
+    window.removeEventListener("storage", onStorage);
+    window.removeEventListener(THEME_EVENT, onCustom);
+  };
 }
 
 export function ThemeToggle() {
-  const [theme, setTheme] = useState<ThemeMode>("light");
-  const [mounted, setMounted] = useState(false);
+  const theme = useSyncExternalStore(subscribe, getSnapshot, (): ThemeMode => "light");
 
   useEffect(() => {
-    try {
-      const saved = localStorage.getItem(STORAGE_KEY);
-      const initial: ThemeMode = saved === "dark" ? "dark" : "light";
-      setTheme(initial);
-      applyTheme(initial);
-    } catch {
-      applyTheme("light");
-    }
-    setMounted(true);
-  }, []);
+    applyTheme(theme);
+  }, [theme]);
 
   const toggleTheme = () => {
-    const next: ThemeMode = theme === "dark" ? "light" : "dark";
-    setTheme(next);
-    applyTheme(next);
+    const next: ThemeMode = theme === "light" ? "dark" : "light";
     try {
-      localStorage.setItem(STORAGE_KEY, next);
-    } catch {}
+      window.localStorage.setItem(STORAGE_KEY, next);
+    } catch {
+      // Ignorar errores de almacenamiento restringido
+    }
+    applyTheme(next);
+    window.dispatchEvent(new Event(THEME_EVENT));
   };
+
+  const isDark = theme === "dark";
 
   return (
     <button
       type="button"
       onClick={toggleTheme}
-      aria-label={mounted && theme === "dark" ? "Cambiar a tema claro" : "Cambiar a modo oscuro suave"}
-      className="cursor-pointer inline-flex items-center gap-1.5 rounded-md border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2.5 py-1.5 text-xs font-medium text-[var(--text-secondary)] transition-colors hover:bg-[var(--bg-subtle)] hover:text-[var(--text-primary)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-500/40"
+      aria-pressed={isDark}
+      aria-label={isDark ? "Cambiar a tema claro" : "Cambiar a tema oscuro suave"}
+      className="inline-flex items-center gap-2 rounded-full border border-[var(--border-strong)] bg-[var(--bg-surface)] px-3 py-1.5 text-xs font-medium text-[var(--text-primary)] transition-colors hover:bg-[var(--bg-subtle)] cursor-pointer"
     >
-      <span className="h-2 w-2 rounded-full bg-[var(--accent-dop)]" aria-hidden="true" />
-      <span>{mounted && theme === "dark" ? "Oscuro suave" : "Claro"}</span>
+      <span
+        className={`h-2 w-2 rounded-full ${
+          isDark ? "bg-amber-400" : "bg-emerald-600"
+        }`}
+      />
+      <span>{isDark ? "Oscuro suave" : "Claro"}</span>
     </button>
   );
 }
