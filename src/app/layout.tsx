@@ -48,8 +48,8 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
               <span>costo<span className="text-stone-400 font-normal">.do</span></span>
             </Link>
             <nav className="hidden md:flex items-center gap-7 text-sm text-stone-600">
-              <Link href="/#criterio" className="hover:text-stone-950 transition-colors">
-                Criterio
+              <Link href="/#metodo" className="hover:text-stone-950 transition-colors">
+                Método
               </Link>
               <Link href="/#flujo" className="hover:text-stone-950 transition-colors">
                 Flujo
@@ -58,6 +58,17 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
                 FAQ
               </Link>
             </nav>
+            <div className="flex items-center gap-5 text-sm">
+              <Link href="/app" className="text-stone-600 hover:text-stone-950 transition-colors">
+                Proyectos
+              </Link>
+              <Link
+                href="/login"
+                className="rounded-md bg-stone-950 px-3.5 py-1.5 text-xs font-medium text-white hover:bg-stone-800 transition-colors"
+              >
+                Entrar
+              </Link>
+            </div>
             <div className="flex items-center gap-5 text-sm">
               <Link href="/app" className="text-stone-600 hover:text-stone-950 transition-colors">
                 Proyectos

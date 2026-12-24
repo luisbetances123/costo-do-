@@ -118,7 +118,7 @@ export default function HomePage() {
       </section>
 
       {/* Franja oscura de criterio financiero */}
-      <section id="criterio" className="rounded-xl bg-[#0F172A] text-stone-100 px-7 py-10 sm:px-10 sm:py-12">
+      <section id="metodo" className="rounded-xl bg-[#0F172A] text-stone-100 px-7 py-10 sm:px-10 sm:py-12">
         <div className="grid grid-cols-1 lg:grid-cols-[1fr_1.2fr] gap-8 items-start">
           <div className="space-y-2">
             <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-emerald-400">
