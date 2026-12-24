@@ -118,7 +118,7 @@ export default function HomePage() {
       </section>
 
       {/* Franja oscura de criterio financiero */}
-      <section className="rounded-xl bg-[#0F172A] text-stone-100 px-7 py-10 sm:px-10 sm:py-12">
+      <section id="criterio" className="rounded-xl bg-[#0F172A] text-stone-100 px-7 py-10 sm:px-10 sm:py-12">
         <div className="grid grid-cols-1 lg:grid-cols-[1fr_1.2fr] gap-8 items-start">
           <div className="space-y-2">
             <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-emerald-400">
@@ -146,7 +146,7 @@ export default function HomePage() {
       </section>
 
       {/* Flujo en 4 pasos */}
-      <section className="space-y-6">
+      <section id="flujo" className="space-y-6">
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2 border-b border-stone-200 pb-4">
           <div>
             <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-stone-500">Operación</p>
@@ -169,7 +169,7 @@ export default function HomePage() {
       </section>
 
       {/* FAQ sobria */}
-      <section className="border-t border-stone-200 pt-10 space-y-6">
+      <section id="faq" className="border-t border-stone-200 pt-10 space-y-6">
         <h2 className="text-lg font-semibold text-stone-950">Preguntas frecuentes</h2>
         <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
           {FAQS.map((item) => (

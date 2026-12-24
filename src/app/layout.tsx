@@ -47,7 +47,18 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
               <span className="inline-block h-2.5 w-2.5 rounded-xs bg-emerald-700" />
               <span>costo<span className="text-stone-400 font-normal">.do</span></span>
             </Link>
-            <nav className="flex items-center gap-6 text-sm">
+            <nav className="hidden md:flex items-center gap-7 text-sm text-stone-600">
+              <Link href="/#criterio" className="hover:text-stone-950 transition-colors">
+                Criterio
+              </Link>
+              <Link href="/#flujo" className="hover:text-stone-950 transition-colors">
+                Flujo
+              </Link>
+              <Link href="/#faq" className="hover:text-stone-950 transition-colors">
+                FAQ
+              </Link>
+            </nav>
+            <div className="flex items-center gap-5 text-sm">
               <Link href="/app" className="text-stone-600 hover:text-stone-950 transition-colors">
                 Proyectos
               </Link>
@@ -57,7 +68,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
               >
                 Entrar
               </Link>
-            </nav>
+            </div>
           </div>
         </header>
 
