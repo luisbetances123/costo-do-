@@ -137,14 +137,26 @@ export function ChangeOrdersPanel({
   function handleSaveSupport(e: React.FormEvent) {
     e.preventDefault();
     if (!editingExecId) return;
+    const cleanNcf = ncfNumber.trim().toUpperCase();
+    const cleanRnc = supplierRnc.replace(/[^0-9]/g, '');
+    const expectedLen = ncfType.startsWith('E') ? 13 : 11;
+
+    if (cleanNcf && (!cleanNcf.startsWith(ncfType) || cleanNcf.length !== expectedLen || !/^[A-Z]{3}[0-9]+$/.test(cleanNcf))) {
+      setFeedback({ type: 'err', msg: `NCF inválido para ${ncfType} (esperados ${expectedLen} caracteres).` });
+      return;
+    }
+    if (cleanRnc && cleanRnc.length !== 9 && cleanRnc.length !== 11) {
+      setFeedback({ type: 'err', msg: 'RNC/Cédula debe tener 9 o 11 dígitos.' });
+      return;
+    }
     startTransition(async () => {
       setFeedback(null);
       const res = await updateExecutionSupport({
         projectId,
         executionId: editingExecId,
         ncfType,
-        ncfNumber,
-        supplierRnc,
+        ncfNumber: cleanNcf,
+        supplierRnc: cleanRnc,
         supportUrl,
         supportNote,
       });
