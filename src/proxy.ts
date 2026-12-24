@@ -35,7 +35,12 @@ export async function proxy(request: NextRequest) {
 
   if (isProtected && !user) {
     const url = request.nextUrl.clone()
+    const intended = `${path}${request.nextUrl.search}`
     url.pathname = '/login'
+    url.search = ''
+    if (intended.startsWith('/') && !intended.startsWith('//')) {
+      url.searchParams.set('next', intended)
+    }
     return NextResponse.redirect(url)
   }
 

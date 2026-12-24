@@ -78,7 +78,7 @@ async function LoginForm({
 export default function LoginPage({
   searchParams,
 }: {
-  searchParams: Promise<{ error?: string }>
+  searchParams: Promise<{ error?: string; next?: string }>
 }) {
   return (
     <main className="min-h-screen flex items-center justify-center bg-neutral-950 text-neutral-100 p-4">
