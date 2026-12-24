@@ -2,6 +2,7 @@
 
 import { revalidatePath } from 'next/cache'
 import { createClient } from '@/lib/supabase/server'
+import { getOrCreateActiveWorkspace } from '@/lib/workspace'
 
 export type ActionState = {
   error?: string
@@ -31,9 +32,16 @@ export async function createProject(
   const allowedStatuses = new Set(['draft', 'active', 'paused', 'completed'])
   const normalizedStatus = allowedStatuses.has(status) ? status : 'draft'
 
+  const workspace = await getOrCreateActiveWorkspace(supabase, user.id)
+
   const { error } = await supabase
     .from('projects')
-    .insert({ name, status: normalizedStatus, user_id: user.id })
+    .insert({
+      name,
+      status: normalizedStatus,
+      user_id: user.id,
+      ...(workspace ? { workspace_id: workspace.id } : {}),
+    })
 
   if (error) {
     return { error: error.message }
