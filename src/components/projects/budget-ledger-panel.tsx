@@ -80,7 +80,12 @@ export function BudgetLedgerPanel({
   function handleExecutionSubmit(e: React.FormEvent) {
     e.preventDefault();
     if (!selectedItem) return;
-    const curr = selectedItem.currency.toUpperCase() === 'USD' ? 'USD' : 'DOP';
+    const currRaw = selectedItem.currency.trim().toUpperCase();
+    if (currRaw !== 'DOP' && currRaw !== 'USD') {
+      setFeedback({ type: 'err', msg: `Moneda no soportada en partida (${selectedItem.currency}).` });
+      return;
+    }
+    const curr: 'DOP' | 'USD' = currRaw;
 
     startTransition(async () => {
       setFeedback(null);

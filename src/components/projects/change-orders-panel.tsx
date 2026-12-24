@@ -74,11 +74,16 @@ export function ChangeOrdersPanel({
   const [supportNote, setSupportNote] = useState('');
 
   const selectedItem = items.find((i) => i.id === costItemId);
-  const selectedCurrency: 'DOP' | 'USD' =
-    selectedItem?.currency.toUpperCase() === 'USD' ? 'USD' : 'DOP';
+  const itemCurrRaw = selectedItem?.currency?.trim().toUpperCase();
+  const hasInvalidCurrency = Boolean(selectedItem && itemCurrRaw !== 'DOP' && itemCurrRaw !== 'USD');
+  const selectedCurrency: 'DOP' | 'USD' = itemCurrRaw === 'USD' ? 'USD' : 'DOP';
 
   function handleCreateOC(e: React.FormEvent) {
     e.preventDefault();
+    if (hasInvalidCurrency) {
+      setFeedback({ type: 'err', msg: `Moneda no soportada en partida (${selectedItem?.currency}).` });
+      return;
+    }
     startTransition(async () => {
       setFeedback(null);
       const res = await createChangeOrder({
