@@ -37,7 +37,7 @@ async function ProjectsDashboard() {
   const supabase = await createClient()
   const { data: { user } } = await supabase.auth.getUser()
   if (!user) {
-    redirect('/login')
+    redirect('/login?next=%2Fapp')
   }
   const { data, error } = await supabase
     .from('projects')

@@ -5,9 +5,10 @@ import { login, signup } from './actions'
 async function LoginForm({
   searchParams,
 }: {
-  searchParams: Promise<{ error?: string }>
+  searchParams: Promise<{ error?: string; next?: string }>
 }) {
-  const { error } = await searchParams
+  const { error, next } = await searchParams
+  const safeNext = next && next.startsWith('/') && !next.startsWith('//') ? next : '/app'
 
   return (
     <div className="w-full max-w-sm rounded-xl border border-neutral-800 bg-neutral-900 p-6 shadow-lg">
@@ -23,6 +24,7 @@ async function LoginForm({
       )}
 
       <form className="space-y-4">
+        <input type="hidden" name="next" value={safeNext} />
         <div>
           <label htmlFor="email" className="block text-sm text-neutral-300 mb-1">
             Correo electrónico
