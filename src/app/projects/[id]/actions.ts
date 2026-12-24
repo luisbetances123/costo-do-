@@ -119,6 +119,14 @@ export async function deleteCostItem(formData: FormData) {
     throw new Error('No se borró ninguna fila (partida cerrada o permisos RLS).')
   }
 
+  const deleteTraceHash = buildCostItemTraceDigest({
+    action: 'delete_cost_item',
+    actorId: user.id,
+    projectId,
+    itemId: id,
+  })
+  console.info('[costo.trace]', { traceHash: deleteTraceHash, action: 'delete_cost_item', projectId, itemId: id })
+
   revalidatePath(`/projects/${projectId}`)
   revalidatePath('/app')
 }
@@ -211,6 +219,26 @@ export async function recordCostItemExecution(rawInput: unknown) {
       .eq('project_id', input.projectId)
       .is('closing_id', null)
   }
+
+  const execTraceHash = buildCostItemTraceDigest({
+    action: 'record_cost_item_execution',
+    actorId: user.id,
+    projectId: input.projectId,
+    costItemId: input.costItemId,
+    currency: input.currency,
+    amount: input.amount,
+    kind: input.kind,
+    paidAt: input.paidAt,
+    refFxDopPerUsd: input.refFxDopPerUsd,
+    lockItemFx: input.lockItemFx,
+  })
+  console.info('[costo.trace]', {
+    traceHash: execTraceHash,
+    action: 'record_cost_item_execution',
+    projectId: input.projectId,
+    costItemId: input.costItemId,
+    currency: input.currency,
+  })
 
   revalidatePath(`/projects/${input.projectId}`)
   revalidatePath('/app')
