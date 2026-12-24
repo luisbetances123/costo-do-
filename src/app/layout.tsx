@@ -41,36 +41,39 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
       </head>
       <body className="min-h-full flex flex-col bg-[var(--bg-canvas)] text-[var(--text-primary)]">
-        <header className="sticky top-0 z-30 border-b border-[var(--border-subtle)] bg-[var(--bg-surface)]/95 backdrop-blur">
-          <div className="mx-auto flex h-14 max-w-6xl items-center justify-between px-4 sm:px-6 lg:px-8">
-            <Link href="/" className="flex items-center gap-2 text-sm font-semibold tracking-tight text-[var(--text-primary)]">
-              <span className="inline-block h-2 w-2 rounded-full bg-emerald-500" />
-              <span>costo.do</span>
+        <header className="border-b border-stone-200 bg-white">
+          <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 sm:px-6 lg:px-8">
+            <Link href="/" className="flex items-center gap-2.5 text-base font-semibold tracking-tight text-stone-950">
+              <span className="inline-block h-2.5 w-2.5 rounded-xs bg-emerald-700" />
+              <span>costo<span className="text-stone-400 font-normal">.do</span></span>
             </Link>
-            <nav className="flex items-center gap-4 text-xs sm:text-sm">
-              <Link href="/app" className="text-[var(--text-secondary)] hover:text-[var(--text-primary)]">
+            <nav className="flex items-center gap-6 text-sm">
+              <Link href="/app" className="text-stone-600 hover:text-stone-950 transition-colors">
                 Proyectos
               </Link>
               <Link
                 href="/login"
-                className="rounded-lg border border-[var(--border-strong)] bg-[var(--bg-canvas)] px-3 py-1.5 text-xs font-medium text-[var(--text-primary)] hover:bg-[var(--bg-subtle)]"
+                className="rounded-md bg-stone-950 px-3.5 py-1.5 text-xs font-medium text-white hover:bg-stone-800 transition-colors"
               >
-                Iniciar sesión
+                Entrar
               </Link>
             </nav>
           </div>
         </header>
 
-        <main className="mx-auto w-full max-w-6xl flex-1 px-4 sm:px-6 lg:px-8 py-6">
+        <main className="mx-auto w-full max-w-6xl flex-1 px-4 sm:px-6 lg:px-8 py-8">
           {children}
         </main>
 
-        <footer className="border-t border-[var(--border-subtle)] bg-[var(--bg-surface)]">
-          <div className="mx-auto flex max-w-6xl flex-col sm:flex-row items-start sm:items-center justify-between gap-2 px-4 sm:px-6 lg:px-8 py-5 text-xs text-[var(--text-muted)]">
-            <span>costo.do · Cierre bimoneda de obra (DOP / US$)</span>
-            <div className="flex items-center gap-4">
-              <Link href="/app" className="hover:text-[var(--text-primary)]">Piloto</Link>
-              <Link href="/login" className="hover:text-[var(--text-primary)]">Acceso</Link>
+        <footer className="border-t border-stone-200 bg-[#0F172A] text-stone-300">
+          <div className="mx-auto flex max-w-6xl flex-col sm:flex-row items-start sm:items-center justify-between gap-3 px-4 sm:px-6 lg:px-8 py-6 text-xs">
+            <div className="space-y-0.5">
+              <p className="font-medium text-white">costo.do</p>
+              <p className="text-stone-400">Control de costos y cierre bimoneda (DOP / US$) para obras en RD.</p>
+            </div>
+            <div className="flex items-center gap-5 text-stone-300">
+              <Link href="/app" className="hover:text-white transition-colors">Proyectos</Link>
+              <Link href="/login" className="hover:text-white transition-colors">Entrar</Link>
             </div>
           </div>
         </footer>
