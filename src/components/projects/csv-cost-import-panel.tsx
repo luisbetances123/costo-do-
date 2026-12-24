@@ -10,13 +10,18 @@ const TEMPLATE_CSV = [
   'Cerámica piso áreas sociales,Terminaciones,120000,DOP',
 ].join('\n')
 
-function parseCsvRows(raw: string): CsvCostItemRow[] {
+type CsvParseResult = {
+  rows: CsvCostItemRow[]
+  rejected: { lineNumber: number; reason: string }[]
+}
+
+function parseCsvRowsWithReport(raw: string): CsvParseResult {
   const lines = raw
     .split(/\r?\n/)
     .map((l) => l.trim())
     .filter(Boolean)
 
-  if (lines.length === 0) return []
+  if (lines.length === 0) return { rows: [], rejected: [] }
 
   const delimiter = lines[0].includes(';') ? ';' : ','
   const firstCols = lines[0].split(delimiter).map((c) => c.trim().toLowerCase())
@@ -26,21 +31,43 @@ function parseCsvRows(raw: string): CsvCostItemRow[] {
     firstCols.includes('amount') ||
     firstCols.includes('monto')
 
+  const startLine = hasHeader ? 2 : 1
   const dataLines = hasHeader ? lines.slice(1) : lines
+  const rows: CsvCostItemRow[] = []
+  const rejected: { lineNumber: number; reason: string }[] = []
 
-  return dataLines
-    .map((line) => {
-      const cols = line.split(delimiter).map((c) => c.trim().replace(/^"|"$/g, ''))
-      const concept = cols[0] ?? ''
-      const chapter = cols[1] || 'General'
-      const amount = Number(String(cols[2] ?? '').replace(/,/g, ''))
-      const currRaw = String(cols[3] ?? 'DOP').trim().toUpperCase()
-      const currency: 'DOP' | 'USD' =
-        currRaw === 'USD' || currRaw === 'US$' || currRaw === 'USD$' ? 'USD' : 'DOP'
+  dataLines.forEach((line, idx) => {
+    const lineNumber = startLine + idx
+    const cols = line.split(delimiter).map((c) => c.trim().replace(/^"|"$/g, ''))
+    const concept = cols[0] ?? ''
+    const chapter = cols[1] || 'General'
+    const amount = Number(String(cols[2] ?? '').replace(/,/g, ''))
+    const currRaw = String(cols[3] ?? 'DOP').trim().toUpperCase()
 
-      return { concept, chapter, amount, currency }
-    })
-    .filter((r) => r.concept.length > 0 && Number.isFinite(r.amount) && r.amount > 0)
+    let currency: 'DOP' | 'USD' | null = null
+    if (currRaw === '' || currRaw === 'DOP' || currRaw === 'RD$') {
+      currency = 'DOP'
+    } else if (currRaw === 'USD' || currRaw === 'US$' || currRaw === 'USD$') {
+      currency = 'USD'
+    }
+
+    if (!concept) {
+      rejected.push({ lineNumber, reason: 'concepto vacío' })
+      return
+    }
+    if (!Number.isFinite(amount) || amount <= 0) {
+      rejected.push({ lineNumber, reason: 'monto inválido' })
+      return
+    }
+    if (!currency) {
+      rejected.push({ lineNumber, reason: `moneda no soportada (${currRaw})` })
+      return
+    }
+
+    rows.push({ concept, chapter, amount, currency })
+  })
+
+  return { rows, rejected }
 }
 
 export function CsvCostImportPanel({ projectId }: { projectId: string }) {
@@ -66,7 +93,16 @@ export function CsvCostImportPanel({ projectId }: { projectId: string }) {
     if (!file) return
 
     const text = await file.text()
-    const parsed = parseCsvRows(text)
+    const { rows: parsed, rejected } = parseCsvRowsWithReport(text)
+    if (rejected.length > 0) {
+      const sample = rejected
+        .slice(0, 3)
+        .map((r) => `L${r.lineNumber}: ${r.reason}`)
+        .join(' · ')
+      setErrorMsg(`Filas omitidas (${rejected.length}): ${sample}`)
+    } else {
+      setErrorMsg(null)
+    }
     setRows(parsed)
 
     if (parsed.length === 0) {
