@@ -38,20 +38,50 @@ function sanitizeSupportUrl(url: string | null | undefined): string {
   }
 }
 
-function downloadCsv(filename: string, headers: string[], rows: unknown[][]) {
+function fnv1a32Hex(input: string): string {
+  let hash = 0x811c9dc5;
+  for (let i = 0; i < input.length; i += 1) {
+    hash ^= input.charCodeAt(i);
+    hash = Math.imul(hash, 0x01000193);
+  }
+  return (hash >>> 0).toString(16).padStart(8, '0');
+}
+
+function buildCsvPayload(headers: string[], rows: unknown[][]): string {
   const lines = [
     headers.map(escapeCsv).join(','),
     ...rows.map((r) => r.map(escapeCsv).join(',')),
   ];
-  const blob = new Blob(['\uFEFF' + lines.join('\n')], {
-    type: 'text/csv;charset=utf-8;',
-  });
+  return '\uFEFF' + lines.join('\n');
+}
+
+function downloadBlob(filename: string, content: string, mimeType: string) {
+  const blob = new Blob([content], { type: mimeType });
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
   a.href = url;
   a.download = filename;
   a.click();
   URL.revokeObjectURL(url);
+}
+
+function downloadCsv(filename: string, headers: string[], rows: unknown[][]) {
+  downloadBlob(filename, buildCsvPayload(headers, rows), 'text/csv;charset=utf-8;');
+}
+
+function isValidDgiiNcf(ncfType: string | null | undefined, ncfNumber: string | null | undefined): boolean {
+  const t = (ncfType ?? '').trim().toUpperCase();
+  const n = (ncfNumber ?? '').trim().toUpperCase();
+  if (!t && !n) return true;
+  if (!t || !n) return false;
+  const expectedLen = t.startsWith('E') ? 13 : 11;
+  return n.startsWith(t) && n.length === expectedLen && /^[A-Z]{3}[0-9]+$/.test(n);
+}
+
+function isValidRnc(rnc: string | null | undefined): boolean {
+  const digits = (rnc ?? '').replace(/\D/g, '');
+  if (!digits) return true;
+  return digits.length === 9 || digits.length === 11;
 }
 
 const TIPO_REGISTRO_ES: Record<string, string> = {
@@ -67,6 +97,25 @@ const TIPO_O_ESTADO_ES: Record<string, string> = {
   pending: 'pendiente',
 };
 
+const BOOK_HEADERS = [
+  'moneda_libro',
+  'tipo_registro',
+  'codigo_o_id',
+  'concepto_o_titulo',
+  'tipo_o_estado',
+  'fecha',
+  'monto',
+  'tasa_fx_bloqueo',
+  'tipo_ncf',
+  'numero_ncf',
+  'rnc_proveedor',
+  'url_soporte',
+  'nota_soporte',
+  'presupuesto_total_libro',
+  'ejecutado_total_libro',
+  'desviacion_libro',
+];
+
 export function LedgerAuditExportPanel({
   projectName,
   summaries,
@@ -78,7 +127,7 @@ export function LedgerAuditExportPanel({
   const [exportedMsg, setExportedMsg] = useState<string | null>(null);
   const slug = projectName.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '') || 'proyecto';
 
-  function handleExportBook(currency: 'DOP' | 'USD') {
+  function buildBookRows(currency: 'DOP' | 'USD'): unknown[][] {
     const currItems = items.filter((i) => i.currency.toUpperCase() === currency);
     const currOCs = changeOrders.filter(
       (oc) => oc.currency.toUpperCase() === currency && oc.status === 'approved'
@@ -88,25 +137,6 @@ export function LedgerAuditExportPanel({
     const budgetTotal = summary?.budget_total ?? 0;
     const paidTotal = summary?.paid_total ?? 0;
     const varianceAmount = summary?.variance_amount ?? 0;
-
-    const headers = [
-      'moneda_libro',
-      'tipo_registro',
-      'codigo_o_id',
-      'concepto_o_titulo',
-      'tipo_o_estado',
-      'fecha',
-      'monto',
-      'tasa_fx_bloqueo',
-      'tipo_ncf',
-      'numero_ncf',
-      'rnc_proveedor',
-      'url_soporte',
-      'nota_soporte',
-      'presupuesto_total_libro',
-      'ejecutado_total_libro',
-      'desviacion_libro',
-    ];
 
     const rows: unknown[][] = [];
 
@@ -173,7 +203,12 @@ export function LedgerAuditExportPanel({
       ]);
     }
 
-    downloadCsv(`${slug}-libro-${currency.toLowerCase()}.csv`, headers, rows);
+    return rows;
+  }
+
+  function handleExportBook(currency: 'DOP' | 'USD') {
+    const rows = buildBookRows(currency);
+    downloadCsv(`${slug}-libro-${currency.toLowerCase()}.csv`, BOOK_HEADERS, rows);
     setExportedMsg(`Exportado CSV del libro ${currency === 'DOP' ? 'DOP' : 'US$'}.`);
   }
 
@@ -190,6 +225,82 @@ export function LedgerAuditExportPanel({
     setExportedMsg('Exportado CSV de auditoría de cortes FX.');
   }
 
+  function handleExportAuditBundle() {
+    const dopRows = buildBookRows('DOP');
+    const usdRows = buildBookRows('USD');
+    const closingsHeaders = ['id', 'etiqueta', 'tasa_ref_dop_usd', 'cerrado_en', 'notas'];
+    const closingsRows = closings.map((c) => [
+      c.id,
+      c.label,
+      c.ref_fx_dop_per_usd,
+      c.closed_at,
+      c.notes ?? '',
+    ]);
+
+    const dopCsv = buildCsvPayload(BOOK_HEADERS, dopRows);
+    const usdCsv = buildCsvPayload(BOOK_HEADERS, usdRows);
+    const closingsCsv = buildCsvPayload(closingsHeaders, closingsRows);
+
+    const invalidNcfExecutions = executions.filter(
+      (ex) => !isValidDgiiNcf(ex.ncf_type, ex.ncf_number)
+    ).length;
+    const invalidRncExecutions = executions.filter(
+      (ex) => !isValidRnc(ex.supplier_rnc)
+    ).length;
+
+    const generatedAt = new Date().toISOString();
+    const manifest = {
+      schema: 'costo.do/audit-bundle/v1',
+      generated_at: generatedAt,
+      project_name: projectName,
+      csv_injection_guard: 'enabled',
+      support_url_policy: 'http_https_only',
+      dgii_validation: {
+        invalid_ncf_executions: invalidNcfExecutions,
+        invalid_rnc_executions: invalidRncExecutions,
+      },
+      artifacts: {
+        dop_ledger: {
+          filename: `${slug}-libro-dop.csv`,
+          row_count: dopRows.length,
+          fnv1a_32_hex: fnv1a32Hex(dopCsv),
+        },
+        usd_ledger: {
+          filename: `${slug}-libro-usd.csv`,
+          row_count: usdRows.length,
+          fnv1a_32_hex: fnv1a32Hex(usdCsv),
+        },
+        closings: {
+          filename: `${slug}-cortes-fx.csv`,
+          row_count: closingsRows.length,
+          fnv1a_32_hex: fnv1a32Hex(closingsCsv),
+        },
+      },
+      summaries,
+    };
+
+    const bundleCsvRows: unknown[][] = [
+      ['proyecto', projectName, '', '', ''],
+      ['generado_en', generatedAt, '', '', ''],
+      ['ncf_invalidos_ejecuciones', invalidNcfExecutions, '', '', ''],
+      ['rnc_invalidos_ejecuciones', invalidRncExecutions, '', '', ''],
+      ['archivo', 'filas', 'hash_fnv1a_32', '', ''],
+      [manifest.artifacts.dop_ledger.filename, dopRows.length, manifest.artifacts.dop_ledger.fnv1a_32_hex, '', ''],
+      [manifest.artifacts.usd_ledger.filename, usdRows.length, manifest.artifacts.usd_ledger.fnv1a_32_hex, '', ''],
+      [manifest.artifacts.closings.filename, closingsRows.length, manifest.artifacts.closings.fnv1a_32_hex, '', ''],
+    ];
+
+    downloadCsv(`${slug}-auditoria-resumen.csv`, ['clave', 'valor', 'hash', 'extra_1', 'extra_2'], bundleCsvRows);
+    downloadBlob(
+      `${slug}-auditoria-manifiesto.json`,
+      JSON.stringify(manifest, null, 2),
+      'application/json;charset=utf-8;'
+    );
+    setExportedMsg(
+      `Paquete de auditoría exportado (DOP: ${dopRows.length} filas · US$: ${usdRows.length} filas · Cortes: ${closingsRows.length}).`
+    );
+  }
+
   return (
     <section className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4 text-sm shadow-xs space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
@@ -198,7 +309,7 @@ export function LedgerAuditExportPanel({
             Exportación y auditoría de cortes
           </h3>
           <p className="text-xs text-[var(--text-secondary)]">
-            Descarga libros separados (DOP y US$) con partidas, OCs aprobadas y soporte NCF.
+            Descarga libros separados (DOP y US$) con partidas, OCs aprobadas, soporte NCF y paquete con hash.
           </p>
         </div>
 
@@ -223,6 +334,13 @@ export function LedgerAuditExportPanel({
             className="cursor-pointer rounded-md border border-[var(--accent-fx-border)] bg-[var(--accent-fx-bg)] px-3 py-1.5 text-xs font-medium text-[var(--accent-fx)] transition-colors hover:bg-slate-200/80 dark:hover:bg-slate-700/70 active:bg-slate-300/70 dark:active:bg-slate-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-500/40"
           >
             CSV Cortes FX
+          </button>
+          <button
+            type="button"
+            onClick={handleExportAuditBundle}
+            className="cursor-pointer rounded-md border border-[var(--border-strong)] bg-[var(--bg-subtle)] px-3 py-1.5 text-xs font-medium text-[var(--text-primary)] transition-colors hover:brightness-95 active:brightness-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-500/40"
+          >
+            Paquete Auditoría
           </button>
         </div>
       </div>
