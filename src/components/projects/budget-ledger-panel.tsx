@@ -78,6 +78,34 @@ export function BudgetLedgerPanel({
       execution_pct: null,
     };
 
+  const refFxNum = latestClosing?.ref_fx_dop_per_usd;
+  const hasValidRefFx = typeof refFxNum === 'number' && Number.isFinite(refFxNum) && refFxNum > 0;
+
+  const usdReconciliation = items
+    .filter((it) => String(it.currency).trim().toUpperCase() === 'USD')
+    .map((it) => {
+      const budget = Number.isFinite(it.budget_amount) ? it.budget_amount : 0;
+      const lockFx = it.fx_lock_rate;
+      const hasLock = typeof lockFx === 'number' && Number.isFinite(lockFx) && lockFx > 0;
+      const lockedDop = hasLock ? budget * lockFx : null;
+      const refDop = hasValidRefFx ? budget * refFxNum : null;
+      const deltaDop = lockedDop !== null && refDop !== null ? refDop - lockedDop : null;
+      return {
+        id: it.id,
+        concept: it.concept,
+        budget,
+        lockFx: hasLock ? lockFx : null,
+        deltaDop,
+      };
+    });
+
+  const totalUsdBudget = usdReconciliation.reduce((acc, r) => acc + r.budget, 0);
+  const totalFxDeltaDop = usdReconciliation.reduce(
+    (acc, r) => (r.deltaDop !== null && Number.isFinite(r.deltaDop) ? acc + r.deltaDop : acc),
+    0
+  );
+  const unlockedUsdCount = usdReconciliation.filter((r) => r.lockFx === null).length;
+
   function handleExecutionSubmit(e: React.FormEvent) {
     e.preventDefault();
     if (!selectedItem) return;
@@ -167,6 +195,54 @@ export function BudgetLedgerPanel({
             </div>
           );
         })}
+      </div>
+
+      <div className="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4 text-sm tabular-nums">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h3 className="font-medium text-[var(--text-primary)]">Conciliación bimoneda y variación FX</h3>
+            <p className="text-xs text-[var(--text-secondary)]">
+              {hasValidRefFx && latestClosing
+                ? `Referencia: ${latestClosing.label} (${refFxNum.toFixed(4)} DOP/USD) · Partidas US$ sin lock: ${unlockedUsdCount}`
+                : `Sin corte FX de referencia · Partidas US$ sin lock: ${unlockedUsdCount}`}
+            </p>
+          </div>
+          <div className="text-right text-xs">
+            <div className="text-[var(--text-muted)]">Base US$: {fmtMoney('USD', totalUsdBudget)}</div>
+            <div className={totalFxDeltaDop > 0 ? 'font-medium text-amber-400' : 'font-medium text-[var(--text-primary)]'}>
+              Variación vs REF: {fmtMoney('DOP', totalFxDeltaDop)}
+            </div>
+          </div>
+        </div>
+
+        {usdReconciliation.length > 0 && (
+          <div className="mt-3 overflow-x-auto">
+            <table className="w-full text-left text-xs">
+              <thead>
+                <tr className="border-b border-[var(--border-subtle)] text-[var(--text-muted)]">
+                  <th className="py-1.5 pr-3">Partida US$</th>
+                  <th className="py-1.5 px-2">Presupuesto</th>
+                  <th className="py-1.5 px-2">FX Lock</th>
+                  <th className="py-1.5 pl-2 text-right">Δ DOP vs REF</th>
+                </tr>
+              </thead>
+              <tbody>
+                {usdReconciliation.map((r) => (
+                  <tr key={r.id} className="border-b border-[var(--border-subtle)]/50">
+                    <td className="py-1.5 pr-3 text-[var(--text-primary)]">{r.concept}</td>
+                    <td className="py-1.5 px-2 text-[var(--text-secondary)]">{fmtMoney('USD', r.budget)}</td>
+                    <td className="py-1.5 px-2 font-mono text-[var(--text-secondary)]">
+                      {r.lockFx !== null ? r.lockFx.toFixed(4) : 'Sin lock'}
+                    </td>
+                    <td className="py-1.5 pl-2 text-right font-mono text-[var(--text-primary)]">
+                      {r.deltaDop !== null ? fmtMoney('DOP', r.deltaDop) : '—'}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
       </div>
 
       {feedback && (
