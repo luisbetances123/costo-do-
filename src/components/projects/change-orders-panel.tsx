@@ -40,7 +40,19 @@ type Props = {
   executions: ExecutionRow[];
 };
 
+function safeSupportHref(url: string | null | undefined): string | null {
+  if (!url) return null;
+  const trimmed = url.trim();
+  try {
+    const parsed = new URL(trimmed);
+    return parsed.protocol === 'https:' || parsed.protocol === 'http:' ? parsed.toString() : null;
+  } catch {
+    return null;
+  }
+}
+
 function fmtMoney(currency: 'DOP' | 'USD', value: number) {
+  if (!Number.isFinite(value)) return currency === 'DOP' ? 'DOP —' : 'US$ —';
   const prefix = currency === 'DOP' ? 'DOP ' : 'US$ ';
   return (
     prefix +
