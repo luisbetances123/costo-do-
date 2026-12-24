@@ -195,3 +195,108 @@ export async function importCostItemsCsv(
   revalidatePath('/app')
   return { imported: validRows.length }
 }
+
+export async function createSupplier(formData: FormData) {
+  const supabase = await createClient()
+  const {
+    data: { user },
+  } = await supabase.auth.getUser()
+
+  if (!user) {
+    return { error: 'Debes iniciar sesión para registrar un proveedor.' }
+  }
+
+  const workspace = await getOrCreateActiveWorkspace(supabase, user.id)
+  if (!workspace) {
+    return { error: 'No se pudo resolver el workspace activo.' }
+  }
+
+  const name = String(formData.get('name') ?? '').trim()
+  if (!name) {
+    return { error: 'El nombre del proveedor es obligatorio.' }
+  }
+
+  const rncRaw = String(formData.get('rnc') ?? '').trim()
+  const phoneRaw = String(formData.get('phone') ?? '').trim()
+  const emailRaw = String(formData.get('email') ?? '').trim()
+  const notesRaw = String(formData.get('notes') ?? '').trim()
+
+  const { error } = await supabase.from('suppliers').insert({
+    workspace_id: workspace.id,
+    name,
+    rnc: rncRaw || null,
+    phone: phoneRaw || null,
+    email: emailRaw || null,
+    notes: notesRaw || null,
+  })
+
+  if (error) {
+    return { error: error.message }
+  }
+
+  revalidatePath('/app')
+  revalidatePath('/app/catalog')
+  return { ok: true }
+}
+
+export async function createCatalogItem(formData: FormData) {
+  const supabase = await createClient()
+  const {
+    data: { user },
+  } = await supabase.auth.getUser()
+
+  if (!user) {
+    return { error: 'Debes iniciar sesión para agregar un insumo al catálogo.' }
+  }
+
+  const workspace = await getOrCreateActiveWorkspace(supabase, user.id)
+  if (!workspace) {
+    return { error: 'No se pudo resolver el workspace activo.' }
+  }
+
+  const name = String(formData.get('name') ?? '').trim()
+  if (!name) {
+    return { error: 'El nombre del insumo es obligatorio.' }
+  }
+
+  const skuRaw = String(formData.get('sku') ?? '').trim()
+  const chapterRaw = String(formData.get('chapter') ?? '').trim()
+  const supplierIdRaw = String(formData.get('preferred_supplier_id') ?? '').trim()
+  const unitRaw = String(formData.get('unit') ?? 'ud').trim()
+  const currencyRaw = String(formData.get('currency') ?? 'DOP').trim()
+  const priceRaw = Number(formData.get('default_unit_price') ?? 0)
+  const itbisExempt =
+    formData.get('itbis_exempt') === 'on' || formData.get('itbis_exempt') === 'true'
+  const itbisRateRaw = Number(formData.get('itbis_rate') ?? workspace.default_itbis_rate ?? 18)
+
+  const allowedUnits = new Set(['ud', 'm²', 'm³', 'ml', 'kg', 'gl'])
+  const unit = allowedUnits.has(unitRaw) ? unitRaw : 'ud'
+  const currency = currencyRaw === 'USD' ? 'USD' : 'DOP'
+  const defaultUnitPrice = Number.isFinite(priceRaw) && priceRaw >= 0 ? priceRaw : 0
+  const itbisRate = itbisExempt
+    ? 0
+    : Number.isFinite(itbisRateRaw) && itbisRateRaw >= 0 && itbisRateRaw <= 100
+      ? itbisRateRaw
+      : 18
+
+  const { error } = await supabase.from('catalog_items').insert({
+    workspace_id: workspace.id,
+    preferred_supplier_id: supplierIdRaw || null,
+    sku: skuRaw || null,
+    name,
+    chapter: chapterRaw || null,
+    unit,
+    default_unit_price: defaultUnitPrice,
+    currency,
+    itbis_rate: itbisRate,
+    itbis_exempt: itbisExempt,
+  })
+
+  if (error) {
+    return { error: error.message }
+  }
+
+  revalidatePath('/app')
+  revalidatePath('/app/catalog')
+  return { ok: true }
+}
