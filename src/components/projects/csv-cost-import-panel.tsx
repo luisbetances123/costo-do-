@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useTransition } from 'react'
+import { useMemo, useState, useTransition } from 'react'
 import { importCostItemsCsv, type CsvCostItemRow } from '@/app/actions'
 
 const TEMPLATE_CSV = [
@@ -13,6 +13,23 @@ const TEMPLATE_CSV = [
 type CsvParseResult = {
   rows: CsvCostItemRow[]
   rejected: { lineNumber: number; reason: string }[]
+}
+
+function neutralizeDisplayText(value: string): string {
+  const trimmed = value.trim()
+  return /^[=+\-@\t\r]/.test(trimmed) ? `'${trimmed}` : trimmed
+}
+
+function fmtMoney(currency: 'DOP' | 'USD', amount: number): string {
+  if (!Number.isFinite(amount)) return currency === 'DOP' ? 'DOP —' : 'US$ —'
+  const prefix = currency === 'DOP' ? 'DOP ' : 'US$ '
+  return (
+    prefix +
+    new Intl.NumberFormat('es-DO', {
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 2,
+    }).format(amount)
+  )
 }
 
 function parseCsvRowsWithReport(raw: string): CsvParseResult {
@@ -39,8 +56,8 @@ function parseCsvRowsWithReport(raw: string): CsvParseResult {
   dataLines.forEach((line, idx) => {
     const lineNumber = startLine + idx
     const cols = line.split(delimiter).map((c) => c.trim().replace(/^"|"$/g, ''))
-    const concept = cols[0] ?? ''
-    const chapter = cols[1] || 'General'
+    const concept = neutralizeDisplayText(cols[0] ?? '')
+    const chapter = neutralizeDisplayText(cols[1] || 'General') || 'General'
     const amount = Number(String(cols[2] ?? '').replace(/,/g, ''))
     const currRaw = String(cols[3] ?? 'DOP').trim().toUpperCase()
 
@@ -72,9 +89,30 @@ function parseCsvRowsWithReport(raw: string): CsvParseResult {
 
 export function CsvCostImportPanel({ projectId }: { projectId: string }) {
   const [rows, setRows] = useState<CsvCostItemRow[]>([])
+  const [rejectedCount, setRejectedCount] = useState(0)
   const [statusMsg, setStatusMsg] = useState<string | null>(null)
   const [errorMsg, setErrorMsg] = useState<string | null>(null)
   const [isPending, startTransition] = useTransition()
+
+  const previewStats = useMemo(() => {
+    let dopTotal = 0
+    let usdTotal = 0
+    let dopCount = 0
+    let usdCount = 0
+
+    for (const r of rows) {
+      if (!Number.isFinite(r.amount)) continue
+      if (r.currency === 'USD') {
+        usdTotal += r.amount
+        usdCount += 1
+      } else {
+        dopTotal += r.amount
+        dopCount += 1
+      }
+    }
+
+    return { dopTotal, usdTotal, dopCount, usdCount }
+  }, [rows])
 
   function handleDownloadTemplate() {
     const blob = new Blob([TEMPLATE_CSV], { type: 'text/csv;charset=utf-8;' })
@@ -94,6 +132,8 @@ export function CsvCostImportPanel({ projectId }: { projectId: string }) {
 
     const text = await file.text()
     const { rows: parsed, rejected } = parseCsvRowsWithReport(text)
+    setRejectedCount(rejected.length)
+
     if (rejected.length > 0) {
       const sample = rejected
         .slice(0, 3)
@@ -110,6 +150,13 @@ export function CsvCostImportPanel({ projectId }: { projectId: string }) {
     }
   }
 
+  function handleClear() {
+    setRows([])
+    setRejectedCount(0)
+    setErrorMsg(null)
+    setStatusMsg(null)
+  }
+
   function handleImport() {
     if (rows.length === 0) return
     setErrorMsg(null)
@@ -121,65 +168,127 @@ export function CsvCostImportPanel({ projectId }: { projectId: string }) {
         setErrorMsg(res.error)
         return
       }
-      setStatusMsg(`Importadas ${res.imported} partidas al proyecto.`)
+      setStatusMsg(`Importadas ${res.imported ?? rows.length} partida(s) al proyecto.`)
       setRows([])
+      setRejectedCount(0)
     })
   }
 
   return (
-    <section className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4 space-y-3">
-      <div className="flex items-center justify-between gap-3 flex-wrap">
+    <section className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4 text-sm shadow-xs space-y-4">
+      <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h2 className="text-sm font-medium text-[var(--text-primary)]">Importador rápido CSV</h2>
-          <p className="text-xs text-[var(--text-muted)]">
-            Columnas: <span className="font-mono">concept,chapter,amount,currency</span> (DOP / USD)
+          <h3 className="font-semibold tracking-tight text-[var(--text-primary)]">
+            Importación masiva de cubicación (CSV)
+          </h3>
+          <p className="text-xs text-[var(--text-secondary)]">
+            Previsualiza y valida libros DOP y US$ por separado antes de insertar partidas.
           </p>
         </div>
 
-        <button
-          type="button"
-          onClick={handleDownloadTemplate}
-          className="rounded-lg border border-[var(--border-strong)] bg-[var(--bg-canvas)] px-3 py-1.5 text-xs font-medium text-[var(--text-primary)] hover:bg-[var(--bg-subtle)] cursor-pointer"
-        >
-          Descargar plantilla CSV
-        </button>
-      </div>
-
-      <div className="flex items-center gap-3 flex-wrap">
-        <input
-          type="file"
-          accept=".csv,text/csv"
-          onChange={handleFileChange}
-          className="text-xs text-[var(--text-secondary)] file:mr-3 file:rounded-lg file:border file:border-[var(--border-strong)] file:bg-[var(--bg-canvas)] file:px-3 file:py-1.5 file:text-xs file:font-medium file:text-[var(--text-primary)] hover:file:bg-[var(--bg-subtle)] cursor-pointer"
-        />
-
-        {rows.length > 0 && (
+        <div className="flex flex-wrap items-center gap-2">
           <button
             type="button"
-            disabled={isPending}
-            onClick={handleImport}
-            className="rounded-lg bg-[var(--text-primary)] px-4 py-1.5 text-xs font-medium text-[var(--bg-canvas)] hover:opacity-90 disabled:opacity-50 cursor-pointer"
+            onClick={handleDownloadTemplate}
+            className="cursor-pointer rounded-md border border-[var(--border-strong)] bg-[var(--bg-subtle)] px-3 py-1.5 text-xs font-medium text-[var(--text-primary)] hover:brightness-95"
           >
-            {isPending ? 'Importando...' : `Importar ${rows.length} partidas`}
+            Descargar plantilla
           </button>
-        )}
+          <label className="cursor-pointer rounded-md border border-[var(--border-strong)] bg-[var(--bg-surface)] px-3 py-1.5 text-xs font-medium text-[var(--text-primary)] hover:bg-[var(--bg-subtle)]">
+            Seleccionar CSV
+            <input
+              type="file"
+              accept=".csv,text/csv"
+              onChange={handleFileChange}
+              className="sr-only"
+              disabled={isPending}
+            />
+          </label>
+        </div>
       </div>
 
-      {rows.length > 0 && (
-        <div className="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-canvas)] p-3 text-xs space-y-1">
-          <p className="font-medium text-[var(--text-primary)]">Vista previa ({rows.length} filas):</p>
-          <ul className="space-y-0.5 text-[var(--text-secondary)]">
-            {rows.slice(0, 5).map((r, i) => (
-              <li key={`${r.concept}-${i}`} className="font-mono">
-                {r.chapter} · {r.concept} → {r.currency} {r.amount.toLocaleString('en-US')}
-              </li>
-            ))}
-          </ul>
+      {errorMsg && (
+        <div
+          role="alert"
+          className="rounded-md border border-rose-500/40 bg-rose-500/10 px-3 py-2 text-xs text-rose-300"
+        >
+          {errorMsg}
         </div>
       )}
 
-      {errorMsg && <p className="text-xs text-rose-600">{errorMsg}</p>}
-      {statusMsg && <p className="text-xs text-emerald-700">{statusMsg}</p>}
+      {statusMsg && (
+        <div
+          role="status"
+          className="rounded-md border border-[var(--accent-dop-border)] bg-[var(--accent-dop-bg)] px-3 py-2 text-xs font-medium text-[var(--accent-dop)]"
+        >
+          {statusMsg}
+        </div>
+      )}
+
+      {rows.length > 0 && (
+        <div className="space-y-3 border-t border-[var(--border-subtle)] pt-3">
+          <div className="flex flex-wrap items-center justify-between gap-2 text-xs tabular-nums">
+            <div className="flex flex-wrap items-center gap-3">
+              <span className="font-medium text-[var(--text-primary)]">
+                Previsualización: {rows.length} válida(s)
+                {rejectedCount > 0 ? ` · ${rejectedCount} omitida(s)` : ''}
+              </span>
+              <span className="text-[var(--accent-dop)]">
+                DOP ({previewStats.dopCount}): {fmtMoney('DOP', previewStats.dopTotal)}
+              </span>
+              <span className="text-[var(--accent-usd)]">
+                US$ ({previewStats.usdCount}): {fmtMoney('USD', previewStats.usdTotal)}
+              </span>
+            </div>
+
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={handleClear}
+                disabled={isPending}
+                className="cursor-pointer rounded-md border border-[var(--border-subtle)] px-2.5 py-1 text-xs text-[var(--text-secondary)] hover:text-[var(--text-primary)] disabled:opacity-50"
+              >
+                Limpiar
+              </button>
+              <button
+                type="button"
+                onClick={handleImport}
+                disabled={isPending}
+                className="cursor-pointer rounded-md bg-[var(--text-primary)] px-3 py-1 text-xs font-medium text-[var(--bg-surface)] hover:opacity-90 disabled:opacity-50"
+              >
+                {isPending ? 'Importando...' : `Importar ${rows.length} partida(s)`}
+              </button>
+            </div>
+          </div>
+
+          <div className="max-h-56 overflow-y-auto rounded-lg border border-[var(--border-subtle)]">
+            <table className="w-full border-collapse text-left text-xs tabular-nums">
+              <thead className="sticky top-0 z-10 bg-[var(--bg-subtle)] text-[11px] font-semibold uppercase tracking-wider text-[var(--text-secondary)]">
+                <tr className="border-b border-[var(--border-subtle)]">
+                  <th className="px-3 py-2">Concepto</th>
+                  <th className="px-3 py-2">Capítulo</th>
+                  <th className="px-3 py-2">Libro</th>
+                  <th className="px-3 py-2 text-right">Monto</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-[var(--border-subtle)]">
+                {rows.map((r, idx) => (
+                  <tr key={`${r.currency}-${idx}`} className="bg-[var(--bg-surface)]">
+                    <td className="px-3 py-1.5 text-[var(--text-primary)]">{r.concept}</td>
+                    <td className="px-3 py-1.5 text-[var(--text-secondary)]">{r.chapter}</td>
+                    <td className="px-3 py-1.5 font-mono text-[var(--text-secondary)]">
+                      {r.currency === 'USD' ? 'US$' : 'DOP'}
+                    </td>
+                    <td className="px-3 py-1.5 text-right font-mono text-[var(--text-primary)]">
+                      {fmtMoney(r.currency, r.amount)}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      )}
     </section>
   )
 }
