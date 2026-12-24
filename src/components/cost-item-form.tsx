@@ -30,7 +30,35 @@ export function CostItemForm({ projectId }: { projectId: string }) {
       action={formAction}
       className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4 space-y-3"
     >
-      <input type="hidden" name="project_id" value={projectId} />
+      <select
+                  name="unit"
+                  defaultValue="ud"
+                  className="rounded-lg border border-[var(--border-strong)] bg-[var(--bg-canvas)] px-2.5 py-2 text-sm text-[var(--text-primary)]"
+                >
+                  <option value="ud">ud</option>
+                  <option value="m²">m²</option>
+                  <option value="m³">m³</option>
+                  <option value="ml">ml</option>
+                  <option value="kg">kg</option>
+                  <option value="gl">gl</option>
+                </select>
+                <input
+                  type="number"
+                  step="0.001"
+                  min="0"
+                  name="quantity"
+                  placeholder="Cantidad (opc.)"
+                  className="rounded-lg border border-[var(--border-strong)] bg-[var(--bg-canvas)] px-3 py-2 text-sm text-[var(--text-primary)]"
+                />
+                <input
+                  type="number"
+                  step="0.01"
+                  min="0"
+                  name="unit_price"
+                  placeholder="P. unitario (opc.)"
+                  className="rounded-lg border border-[var(--border-strong)] bg-[var(--bg-canvas)] px-3 py-2 text-sm text-[var(--text-primary)]"
+                />
+                <input type="hidden" name="project_id" value={projectId} />
 
       <div className="flex items-center justify-between">
         <h2 className="text-sm font-medium text-[var(--text-primary)]">Agregar partida de costo</h2>
@@ -91,6 +119,10 @@ export function CostItemForm({ projectId }: { projectId: string }) {
       ) : state.success ? (
         <p className="text-xs text-emerald-700">Partida registrada.</p>
       ) : null}
+          <label className="flex items-center gap-2 text-xs text-[var(--text-secondary)]">
+        <input type="checkbox" name="itbis_exempt" className="rounded border-[var(--border-strong)]" />
+        Exento de ITBIS (0%)
+      </label>
     </form>
   )
 }
