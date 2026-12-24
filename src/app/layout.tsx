@@ -42,11 +42,12 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       </head>
       <body className="min-h-full flex flex-col bg-[var(--bg-canvas)] text-[var(--text-primary)]">
         <header className="border-b border-stone-200 bg-white">
-          <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 sm:px-6 lg:px-8">
-            <Link href="/" className="flex items-center gap-2.5 text-base font-semibold tracking-tight text-stone-950">
-              <span className="inline-block h-2.5 w-2.5 rounded-xs bg-emerald-700" />
-              <span>costo<span className="text-stone-400 font-normal">.do</span></span>
+          <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-6">
+            <Link href="/" className="flex items-center gap-2 text-base font-semibold tracking-tight text-stone-950">
+              <span className="h-2.5 w-2.5 rounded-[2px] bg-[#0F766E]" />
+              <span>costo<span className="font-normal text-stone-400">.do</span></span>
             </Link>
+
             <nav className="hidden md:flex items-center gap-7 text-sm text-stone-600">
               <Link href="/#metodo" className="hover:text-stone-950 transition-colors">
                 Método
@@ -58,17 +59,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
                 FAQ
               </Link>
             </nav>
-            <div className="flex items-center gap-5 text-sm">
-              <Link href="/app" className="text-stone-600 hover:text-stone-950 transition-colors">
-                Proyectos
-              </Link>
-              <Link
-                href="/login"
-                className="rounded-md bg-stone-950 px-3.5 py-1.5 text-xs font-medium text-white hover:bg-stone-800 transition-colors"
-              >
-                Entrar
-              </Link>
-            </div>
+
             <div className="flex items-center gap-5 text-sm">
               <Link href="/app" className="text-stone-600 hover:text-stone-950 transition-colors">
                 Proyectos
