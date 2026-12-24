@@ -272,6 +272,7 @@ async function ProjectDetailContent({
       <ChangeOrdersPanel
         projectId={project.id}
         items={ledgerItems}
+        summaries={ledgerSummaries}
         changeOrders={changeOrders}
         executions={executions}
       />
