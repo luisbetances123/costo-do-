@@ -1,6 +1,7 @@
 'use server'
 
 import { revalidatePath } from 'next/cache'
+import { z } from 'zod'
 import { createClient } from '@/lib/supabase/server'
 
 export async function updateCostItem(formData: FormData) {
@@ -12,7 +13,7 @@ export async function updateCostItem(formData: FormData) {
   const id = String(formData.get('id') ?? '').trim()
   const projectId = String(formData.get('project_id') ?? '').trim()
   const concept = String(formData.get('concept') ?? '').trim()
-  const currency = String(formData.get('currency') ?? '').trim()
+  const currency = String(formData.get('currency') ?? '').trim().toUpperCase()
   const amount = Number(formData.get('amount'))
 
   if (!id || !projectId || !concept) {
@@ -25,18 +26,35 @@ export async function updateCostItem(formData: FormData) {
     throw new Error('Moneda no válida.')
   }
 
+  const { data: currentItem, error: currentError } = await supabase
+    .schema('costo')
+    .from('cost_items')
+    .select('id, closing_id, fx_lock_rate')
+    .eq('id', id)
+    .eq('project_id', projectId)
+    .single()
+
+  if (currentError || !currentItem) {
+    throw new Error('Partida no encontrada en el proyecto.')
+  }
+  if (currentItem.closing_id) {
+    throw new Error('Partida cerrada por corte FX: requiere orden de cambio aprobada.')
+  }
+
   const { data, error } = await supabase
+    .schema('costo')
     .from('cost_items')
     .update({ concept, amount, currency })
     .eq('id', id)
     .eq('project_id', projectId)
+    .is('closing_id', null)
     .select('id')
 
   if (error) {
     throw new Error(error.message)
   }
   if (!data || data.length === 0) {
-    throw new Error('No se actualizó ninguna fila (revisa permisos RLS en Supabase).')
+    throw new Error('No se actualizó ninguna fila (partida cerrada o permisos RLS).')
   }
 
   revalidatePath(`/projects/${projectId}`)
@@ -56,25 +74,40 @@ export async function deleteCostItem(formData: FormData) {
     throw new Error('Faltan identificadores para borrar la partida.')
   }
 
+  const { data: currentItem, error: currentError } = await supabase
+    .schema('costo')
+    .from('cost_items')
+    .select('id, closing_id')
+    .eq('id', id)
+    .eq('project_id', projectId)
+    .single()
+
+  if (currentError || !currentItem) {
+    throw new Error('Partida no encontrada en el proyecto.')
+  }
+  if (currentItem.closing_id) {
+    throw new Error('No se puede borrar una partida cerrada por corte FX.')
+  }
+
   const { data, error } = await supabase
+    .schema('costo')
     .from('cost_items')
     .delete()
     .eq('id', id)
     .eq('project_id', projectId)
+    .is('closing_id', null)
     .select('id')
 
   if (error) {
     throw new Error(error.message)
   }
   if (!data || data.length === 0) {
-    throw new Error('No se borró ninguna fila (revisa permisos RLS en Supabase).')
+    throw new Error('No se borró ninguna fila (partida cerrada o permisos RLS).')
   }
 
   revalidatePath(`/projects/${projectId}`)
   revalidatePath('/app')
 }
-
-import { z } from 'zod';
 
 const recordExecutionSchema = z.object({
   projectId: z.string().uuid(),
@@ -85,47 +118,54 @@ const recordExecutionSchema = z.object({
   paidAt: z.string().date(),
   refFxDopPerUsd: z.coerce.number().finite().positive(),
   lockItemFx: z.boolean().optional().default(false),
-});
+})
 
 export async function recordCostItemExecution(rawInput: unknown) {
-  const parsed = recordExecutionSchema.safeParse(rawInput);
+  const parsed = recordExecutionSchema.safeParse(rawInput)
   if (!parsed.success) {
-    return { ok: false as const, error: parsed.error.issues[0]?.message ?? 'Datos inválidos' };
+    return { ok: false as const, error: parsed.error.issues[0]?.message ?? 'Datos inválidos' }
   }
 
-  const supabase = await createClient();
+  const supabase = await createClient()
   const {
     data: { user },
     error: authError,
-  } = await supabase.auth.getUser();
+  } = await supabase.auth.getUser()
 
   if (authError || !user) {
-    return { ok: false as const, error: 'Sesión no válida' };
+    return { ok: false as const, error: 'Sesión no válida' }
   }
 
-  const input = parsed.data;
+  const input = parsed.data
 
   const { data: item, error: itemError } = await supabase
     .schema('costo')
     .from('cost_items')
-    .select('id, project_id, currency, fx_lock_rate')
+    .select('id, project_id, currency, fx_lock_rate, closing_id')
     .eq('id', input.costItemId)
     .eq('project_id', input.projectId)
-    .single();
+    .single()
 
   if (itemError || !item) {
-    return { ok: false as const, error: 'Partida no encontrada en el proyecto' };
+    return { ok: false as const, error: 'Partida no encontrada en el proyecto' }
   }
 
-  const normalizedCurrency = item.currency.toUpperCase();
+  if (item.closing_id) {
+    return {
+      ok: false as const,
+      error: 'La partida está cerrada por corte FX; registra una orden de cambio aprobada.',
+    }
+  }
+
+  const normalizedCurrency = item.currency.toUpperCase()
   if (normalizedCurrency !== input.currency) {
     return {
       ok: false as const,
       error: `La partida pertenece al libro ${normalizedCurrency}; no se puede mezclar con ${input.currency}.`,
-    };
+    }
   }
 
-  const snapshotFx = item.fx_lock_rate ?? input.refFxDopPerUsd;
+  const snapshotFx = item.fx_lock_rate ?? input.refFxDopPerUsd
 
   const { error: insertError } = await supabase
     .schema('costo')
@@ -139,10 +179,10 @@ export async function recordCostItemExecution(rawInput: unknown) {
       fx_rate_snapshot: snapshotFx,
       paid_at: input.paidAt,
       created_by: user.id,
-    });
+    })
 
   if (insertError) {
-    return { ok: false as const, error: 'No se pudo registrar la ejecución' };
+    return { ok: false as const, error: 'No se pudo registrar la ejecución' }
   }
 
   if (input.lockItemFx && !item.fx_lock_rate) {
@@ -154,11 +194,13 @@ export async function recordCostItemExecution(rawInput: unknown) {
         fx_locked_at: new Date().toISOString(),
       })
       .eq('id', input.costItemId)
-      .eq('project_id', input.projectId);
+      .eq('project_id', input.projectId)
+      .is('closing_id', null)
   }
 
-  revalidatePath(`/projects/${input.projectId}`);
-  return { ok: true as const };
+  revalidatePath(`/projects/${input.projectId}`)
+  revalidatePath('/app')
+  return { ok: true as const }
 }
 
 const closePeriodSchema = z.object({
@@ -167,25 +209,25 @@ const closePeriodSchema = z.object({
   refFxDopPerUsd: z.coerce.number().finite().positive(),
   notes: z.string().trim().max(400).optional(),
   lockUnlockedUsdItems: z.boolean().default(true),
-});
+})
 
 export async function closeProjectPeriod(rawInput: unknown) {
-  const parsed = closePeriodSchema.safeParse(rawInput);
+  const parsed = closePeriodSchema.safeParse(rawInput)
   if (!parsed.success) {
-    return { ok: false as const, error: parsed.error.issues[0]?.message ?? 'Corte inválido' };
+    return { ok: false as const, error: parsed.error.issues[0]?.message ?? 'Corte inválido' }
   }
 
-  const supabase = await createClient();
+  const supabase = await createClient()
   const {
     data: { user },
     error: authError,
-  } = await supabase.auth.getUser();
+  } = await supabase.auth.getUser()
 
   if (authError || !user) {
-    return { ok: false as const, error: 'Sesión no válida' };
+    return { ok: false as const, error: 'Sesión no válida' }
   }
 
-  const input = parsed.data;
+  const input = parsed.data
 
   const { data: closing, error: closingError } = await supabase
     .schema('costo')
@@ -198,10 +240,10 @@ export async function closeProjectPeriod(rawInput: unknown) {
       created_by: user.id,
     })
     .select('id')
-    .single();
+    .single()
 
   if (closingError || !closing) {
-    return { ok: false as const, error: 'No se pudo guardar el corte (¿etiqueta duplicada?)' };
+    return { ok: false as const, error: 'No se pudo guardar el corte (¿etiqueta duplicada?)' }
   }
 
   if (input.lockUnlockedUsdItems) {
@@ -215,11 +257,12 @@ export async function closeProjectPeriod(rawInput: unknown) {
       })
       .eq('project_id', input.projectId)
       .eq('currency', 'USD')
-      .is('fx_lock_rate', null);
+      .is('fx_lock_rate', null)
   }
 
-  revalidatePath(`/projects/${input.projectId}`);
-  return { ok: true as const, closingId: closing.id };
+  revalidatePath(`/projects/${input.projectId}`)
+  revalidatePath('/app')
+  return { ok: true as const, closingId: closing.id }
 }
 
 const createChangeOrderSchema = z.object({
@@ -232,25 +275,25 @@ const createChangeOrderSchema = z.object({
     message: 'El delta debe ser al menos 0.01 en valor absoluto',
   }),
   reason: z.string().trim().max(400).optional(),
-});
+})
 
 export async function createChangeOrder(rawInput: unknown) {
-  const parsed = createChangeOrderSchema.safeParse(rawInput);
+  const parsed = createChangeOrderSchema.safeParse(rawInput)
   if (!parsed.success) {
-    return { ok: false as const, error: parsed.error.issues[0]?.message ?? 'OC inválida' };
+    return { ok: false as const, error: parsed.error.issues[0]?.message ?? 'OC inválida' }
   }
 
-  const supabase = await createClient();
+  const supabase = await createClient()
   const {
     data: { user },
     error: authError,
-  } = await supabase.auth.getUser();
+  } = await supabase.auth.getUser()
 
   if (authError || !user) {
-    return { ok: false as const, error: 'Sesión no válida' };
+    return { ok: false as const, error: 'Sesión no válida' }
   }
 
-  const input = parsed.data;
+  const input = parsed.data
 
   if (input.costItemId) {
     const { data: item, error: itemError } = await supabase
@@ -259,16 +302,16 @@ export async function createChangeOrder(rawInput: unknown) {
       .select('id, currency')
       .eq('id', input.costItemId)
       .eq('project_id', input.projectId)
-      .single();
+      .single()
 
     if (itemError || !item) {
-      return { ok: false as const, error: 'Partida no encontrada en el proyecto' };
+      return { ok: false as const, error: 'Partida no encontrada en el proyecto' }
     }
     if (item.currency.toUpperCase() !== input.currency) {
       return {
         ok: false as const,
         error: `La OC (${input.currency}) no coincide con el libro de la partida (${item.currency.toUpperCase()}).`,
-      };
+      }
     }
   }
 
@@ -285,39 +328,39 @@ export async function createChangeOrder(rawInput: unknown) {
       status: 'pending',
       reason: input.reason || null,
       created_by: user.id,
-    });
+    })
 
   if (error) {
-    return { ok: false as const, error: 'No se pudo crear la orden de cambio (¿código duplicado?)' };
+    return { ok: false as const, error: 'No se pudo crear la orden de cambio (¿código duplicado?)' }
   }
 
-  revalidatePath(`/projects/${input.projectId}`);
-  return { ok: true as const };
+  revalidatePath(`/projects/${input.projectId}`)
+  return { ok: true as const }
 }
 
 const reviewChangeOrderSchema = z.object({
   projectId: z.string().uuid(),
   changeOrderId: z.string().uuid(),
   decision: z.enum(['approved', 'rejected']),
-});
+})
 
 export async function reviewChangeOrder(rawInput: unknown) {
-  const parsed = reviewChangeOrderSchema.safeParse(rawInput);
+  const parsed = reviewChangeOrderSchema.safeParse(rawInput)
   if (!parsed.success) {
-    return { ok: false as const, error: 'Decisión inválida' };
+    return { ok: false as const, error: 'Decisión inválida' }
   }
 
-  const supabase = await createClient();
+  const supabase = await createClient()
   const {
     data: { user },
     error: authError,
-  } = await supabase.auth.getUser();
+  } = await supabase.auth.getUser()
 
   if (authError || !user) {
-    return { ok: false as const, error: 'Sesión no válida' };
+    return { ok: false as const, error: 'Sesión no válida' }
   }
 
-  const { projectId, changeOrderId, decision } = parsed.data;
+  const { projectId, changeOrderId, decision } = parsed.data
 
   const { error } = await supabase
     .schema('costo')
@@ -328,14 +371,14 @@ export async function reviewChangeOrder(rawInput: unknown) {
       approved_at: decision === 'approved' ? new Date().toISOString() : null,
     })
     .eq('id', changeOrderId)
-    .eq('project_id', projectId);
+    .eq('project_id', projectId)
 
   if (error) {
-    return { ok: false as const, error: 'No se pudo actualizar el estado de la OC' };
+    return { ok: false as const, error: 'No se pudo actualizar el estado de la OC' }
   }
 
-  revalidatePath(`/projects/${projectId}`);
-  return { ok: true as const };
+  revalidatePath(`/projects/${projectId}`)
+  return { ok: true as const }
 }
 
 const updateSupportSchema = z.object({
@@ -346,41 +389,41 @@ const updateSupportSchema = z.object({
   supplierRnc: z.string().trim().max(20).optional(),
   supportUrl: z.string().trim().url().max(500).optional().or(z.literal('')),
   supportNote: z.string().trim().max(300).optional(),
-});
+})
 
 export async function updateExecutionSupport(rawInput: unknown) {
-  const parsed = updateSupportSchema.safeParse(rawInput);
+  const parsed = updateSupportSchema.safeParse(rawInput)
   if (!parsed.success) {
-    return { ok: false as const, error: parsed.error.issues[0]?.message ?? 'Soporte inválido' };
+    return { ok: false as const, error: parsed.error.issues[0]?.message ?? 'Soporte inválido' }
   }
 
-  const supabase = await createClient();
+  const supabase = await createClient()
   const {
     data: { user },
     error: authError,
-  } = await supabase.auth.getUser();
+  } = await supabase.auth.getUser()
 
   if (authError || !user) {
-    return { ok: false as const, error: 'Sesión no válida' };
+    return { ok: false as const, error: 'Sesión no válida' }
   }
 
-  const d = parsed.data;
-  const ncfType = d.ncfType ? d.ncfType.trim().toUpperCase() : '';
-  const ncfNumber = d.ncfNumber ? d.ncfNumber.trim().toUpperCase() : '';
-  const supplierRnc = d.supplierRnc ? d.supplierRnc.replace(/\D/g, '') : '';
+  const d = parsed.data
+  const ncfType = d.ncfType ? d.ncfType.trim().toUpperCase() : ''
+  const ncfNumber = d.ncfNumber ? d.ncfNumber.trim().toUpperCase() : ''
+  const supplierRnc = d.supplierRnc ? d.supplierRnc.replace(/\D/g, '') : ''
 
   if (ncfNumber) {
     if (!ncfType) {
-      return { ok: false as const, error: 'Selecciona el tipo de NCF' };
+      return { ok: false as const, error: 'Selecciona el tipo de NCF' }
     }
     const expectedLen = ncfType.startsWith('E') ? 13 : 11;
     if (!ncfNumber.startsWith(ncfType) || ncfNumber.length !== expectedLen || !/^[A-Z]{3}[0-9]+$/.test(ncfNumber)) {
-      return { ok: false as const, error: `NCF inválido para ${ncfType} (esperados ${expectedLen} caracteres)` };
+      return { ok: false as const, error: `NCF inválido para ${ncfType} (esperados ${expectedLen} caracteres)` }
     }
   }
 
   if (supplierRnc && supplierRnc.length !== 9 && supplierRnc.length !== 11) {
-    return { ok: false as const, error: 'RNC/Cédula debe tener 9 o 11 dígitos' };
+    return { ok: false as const, error: 'RNC/Cédula debe tener 9 o 11 dígitos' }
   }
 
   const { error } = await supabase
@@ -394,12 +437,12 @@ export async function updateExecutionSupport(rawInput: unknown) {
       support_note: d.supportNote || null,
     })
     .eq('id', d.executionId)
-    .eq('project_id', d.projectId);
+    .eq('project_id', d.projectId)
 
   if (error) {
-    return { ok: false as const, error: 'No se pudo guardar el soporte NCF' };
+    return { ok: false as const, error: 'No se pudo guardar el soporte NCF' }
   }
 
-  revalidatePath(`/projects/${d.projectId}`);
-  return { ok: true as const };
+  revalidatePath(`/projects/${d.projectId}`)
+  return { ok: true as const }
 }

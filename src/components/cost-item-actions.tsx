@@ -12,6 +12,7 @@ interface CostItemActionsProps {
     concept: string
     amount: number
     currency: Currency
+    closingId?: string | null
   }
   onUpdate: (formData: FormData) => Promise<void>
   onDelete: (formData: FormData) => Promise<void>
@@ -24,6 +25,7 @@ export function CostItemActions({
   onDelete,
 }: CostItemActionsProps) {
   const router = useRouter()
+  const isLocked = Boolean(item.closingId)
   const [editing, setEditing] = useState(false)
   const [concept, setConcept] = useState(item.concept)
   const [amount, setAmount] = useState(String(item.amount))
@@ -33,6 +35,10 @@ export function CostItemActions({
 
   function handleSave(e: React.FormEvent) {
     e.preventDefault()
+    if (isLocked) {
+      setError('Partida cerrada por corte FX.')
+      return
+    }
     setError(null)
     const numericAmount = Number(amount)
     if (!concept.trim() || !Number.isFinite(numericAmount) || numericAmount <= 0) {
@@ -59,6 +65,10 @@ export function CostItemActions({
   }
 
   function handleDelete() {
+    if (isLocked) {
+      setError('Partida cerrada por corte FX.')
+      return
+    }
     setError(null)
     const fd = new FormData()
     fd.set('id', item.id)
@@ -72,6 +82,14 @@ export function CostItemActions({
         setError('No se pudo borrar la partida.')
       }
     })
+  }
+
+  if (isLocked) {
+    return (
+      <span className="inline-flex items-center rounded-md border border-amber-500/40 bg-amber-500/10 px-2.5 py-1 text-xs font-medium text-amber-300 shrink-0">
+        Cerrada · Corte FX
+      </span>
+    )
   }
 
   if (editing) {

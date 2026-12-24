@@ -84,7 +84,7 @@ async function ProjectDetailContent({
     supabase
       .schema('costo')
       .from('cost_items')
-      .select('id, concept, chapter, amount, budget_amount, fx_lock_rate, fx_locked_at, currency, created_at')
+      .select('id, concept, chapter, amount, budget_amount, fx_lock_rate, fx_locked_at, closing_id, currency, created_at')
       .eq('project_id', id)
       .order('created_at', { ascending: false }),
     supabase
