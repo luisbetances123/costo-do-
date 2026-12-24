@@ -2,6 +2,7 @@
 
 import { revalidatePath } from 'next/cache'
 import { createClient } from '@/lib/supabase/server'
+import { getOrCreateActiveWorkspace } from '@/lib/workspace'
 
 export type ActionState = {
   error?: string
@@ -31,9 +32,16 @@ export async function createProject(
   const allowedStatuses = new Set(['draft', 'active', 'paused', 'completed'])
   const normalizedStatus = allowedStatuses.has(status) ? status : 'draft'
 
+  const workspace = await getOrCreateActiveWorkspace(supabase, user.id)
+
   const { error } = await supabase
     .from('projects')
-    .insert({ name, status: normalizedStatus, user_id: user.id })
+    .insert({
+      name,
+      status: normalizedStatus,
+      user_id: user.id,
+      ...(workspace ? { workspace_id: workspace.id } : {}),
+    })
 
   if (error) {
     return { error: error.message }
@@ -60,7 +68,14 @@ export async function createCostItem(
   const concept = String(formData.get('concept') ?? '').trim()
   const chapter = String(formData.get('chapter') ?? 'General').trim() || 'General'
   const currency = String(formData.get('currency') ?? 'DOP').trim()
-  const amount = Number(formData.get('amount'))
+  const unit = String(formData.get('unit') ?? 'ud').trim() || 'ud'
+  const rawQuantity = Number(formData.get('quantity'))
+  const rawUnitPrice = Number(formData.get('unit_price'))
+  const rawAmount = Number(formData.get('amount'))
+  const itbisExempt = formData.get('itbis_exempt') === 'on' || formData.get('itbis_exempt') === 'true'
+  const rawItbisRate = Number(formData.get('itbis_rate'))
+  const hasQtyAndPrice = Number.isFinite(rawQuantity) && rawQuantity > 0 && Number.isFinite(rawUnitPrice) && rawUnitPrice > 0
+  const amount = Number.isFinite(rawAmount) && rawAmount > 0 ? rawAmount : hasQtyAndPrice ? Number((rawQuantity * rawUnitPrice).toFixed(2)) : rawAmount
 
   if (!projectId) {
     return { error: 'Proyecto inválido.' }
@@ -73,6 +88,13 @@ export async function createCostItem(
   }
 
   const normalizedCurrency = currency === 'USD' ? 'USD' : 'DOP'
+  const allowedUnits = new Set(['m²', 'm³', 'ml', 'ud', 'kg', 'gl'])
+  const normalizedUnit = allowedUnits.has(unit) ? unit : 'ud'
+  const normalizedItbisRate = itbisExempt
+    ? 0
+    : Number.isFinite(rawItbisRate) && rawItbisRate >= 0 && rawItbisRate <= 100
+      ? rawItbisRate
+      : 18
 
   const { error } = await supabase
     .from('cost_items')
@@ -82,6 +104,11 @@ export async function createCostItem(
       chapter,
       amount,
       currency: normalizedCurrency,
+      unit: normalizedUnit,
+      quantity: Number.isFinite(rawQuantity) && rawQuantity > 0 ? rawQuantity : null,
+      unit_price: Number.isFinite(rawUnitPrice) && rawUnitPrice > 0 ? rawUnitPrice : null,
+      itbis_rate: normalizedItbisRate,
+      itbis_exempt: itbisExempt,
     })
 
   if (error) {

@@ -4,6 +4,7 @@ import Link from 'next/link'
 import { logout } from '@/app/login/actions'
 import { createClient } from '@/lib/supabase/server'
 import { ProjectForm } from '@/components/project-form'
+import { getOrCreateActiveWorkspace } from '@/lib/workspace'
 import { ThemeToggle } from "@/components/theme-toggle";
 
 
@@ -39,6 +40,8 @@ async function ProjectsDashboard() {
   if (!user) {
     redirect('/login?next=%2Fapp')
   }
+  const workspace = await getOrCreateActiveWorkspace(supabase, user.id)
+
   const { data, error } = await supabase
     .from('projects')
     .select('id, name, status, created_at')
@@ -68,8 +71,9 @@ async function ProjectsDashboard() {
           <p className="text-2xl font-semibold mt-1 text-emerald-300 tabular-nums">{activeCount}</p>
         </div>
         <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4 col-span-2 sm:col-span-1">
-          <p className="text-xs text-[var(--text-secondary)]">Entorno</p>
-          <p className="text-sm font-medium mt-2 text-[var(--text-primary)]">Ledger · costo</p>
+          <p className="text-xs text-[var(--text-secondary)]">Workspace</p>
+          <p className="text-sm font-medium mt-1.5 text-[var(--text-primary)] truncate">{workspace?.name ?? 'Ledger · costo'}</p>
+          <p className="text-[11px] text-[var(--text-muted)] mt-0.5">ITBIS {workspace?.default_itbis_rate ?? 18}% · {workspace?.role ?? 'owner'}</p>
         </div>
       </section>
 
