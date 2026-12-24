@@ -33,6 +33,7 @@ type Props = {
 };
 
 function fmtMoney(currency: 'DOP' | 'USD', value: number) {
+  if (!Number.isFinite(value)) return currency === 'DOP' ? 'DOP —' : 'US$ —';
   const prefix = currency === 'DOP' ? 'DOP ' : 'US$ ';
   const formatted = new Intl.NumberFormat('es-DO', {
     minimumFractionDigits: 2,
@@ -67,7 +68,7 @@ export function BudgetLedgerPanel({
   const [lockUnlockedUsd, setLockUnlockedUsd] = useState(true);
 
   const byCurrency = (curr: 'DOP' | 'USD'): LedgerSummaryRow =>
-    summaries.find((s) => s.currency === curr) ?? {
+    summaries.find((s) => String(s.currency).trim().toUpperCase() === curr) ?? {
       currency: curr,
       budget_total: 0,
       committed_total: 0,
@@ -141,7 +142,7 @@ export function BudgetLedgerPanel({
               <div className="flex items-center justify-between text-xs uppercase tracking-wider text-[var(--text-secondary)]">
                 <span>Libro {curr === 'DOP' ? 'DOP' : 'US$'}</span>
                 <span className={overBudget ? 'font-medium text-rose-700 dark:text-rose-400' : (curr === 'DOP' ? 'font-medium text-[var(--accent-dop)]' : 'font-medium text-[var(--accent-usd)]')}>
-                  {row.execution_pct !== null ? `${row.execution_pct.toFixed(2)}%` : '—'}
+                  {row.execution_pct !== null && Number.isFinite(row.execution_pct) ? `${row.execution_pct.toFixed(2)}%` : '—'}
                 </span>
               </div>
               <div className="mt-2 text-xl font-semibold text-[var(--text-primary)]">
