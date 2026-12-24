@@ -76,10 +76,10 @@ async function ProjectDetailContent({
 
   const [
     { data: items, error: itemsError },
-    { data: summaries },
-    { data: closingsData },
-    { data: changeOrdersData },
-    { data: executionsData },
+    { data: summaries, error: summariesError },
+    { data: closingsData, error: closingsError },
+    { data: changeOrdersData, error: changeOrdersError },
+    { data: executionsData, error: executionsError },
   ] = await Promise.all([
     supabase
       .schema('costo')
@@ -176,6 +176,13 @@ async function ProjectDetailContent({
     created_at: String(oc.created_at),
   }))
 
+  const secondaryErrors = [
+    summariesError ? `Resumen presupuestario: ${summariesError.message}` : null,
+    closingsError ? `Cortes/cierres: ${closingsError.message}` : null,
+    changeOrdersError ? `Órdenes de cambio: ${changeOrdersError.message}` : null,
+    executionsError ? `Ejecuciones: ${executionsError.message}` : null,
+  ].filter((msg): msg is string => Boolean(msg))
+
   const executions: ExecutionRow[] = (executionsData ?? []).map((ex) => ({
     id: String(ex.id),
     cost_item_id: String(ex.cost_item_id),
@@ -192,6 +199,18 @@ async function ProjectDetailContent({
 
   return (
     <div className="space-y-6">
+      {secondaryErrors.length > 0 && (
+        <div className="rounded-xl border border-amber-800/70 bg-amber-950/40 p-3.5 text-sm text-amber-200 space-y-1">
+          <p className="font-medium">Aviso parcial de consulta en el libro</p>
+          <ul className="list-disc list-inside text-xs text-amber-300/90 space-y-0.5">
+            {secondaryErrors.map((msg) => (
+              <li key={msg} className="break-all">
+                {msg}
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
       <div className="flex items-center justify-between border-b border-[var(--border-subtle)] pb-4 gap-4">
         <div>
           <Link href="/app" className="text-xs text-[var(--text-secondary)] hover:text-[var(--text-primary)]">
