@@ -27,6 +27,17 @@ function escapeCsv(val: unknown): string {
   return `"${safe.replace(/"/g, '""')}"`;
 }
 
+function sanitizeSupportUrl(url: string | null | undefined): string {
+  if (!url) return '';
+  const trimmed = url.trim();
+  try {
+    const parsed = new URL(trimmed);
+    return parsed.protocol === 'https:' || parsed.protocol === 'http:' ? parsed.toString() : '';
+  } catch {
+    return '';
+  }
+}
+
 function downloadCsv(filename: string, headers: string[], rows: unknown[][]) {
   const lines = [
     headers.map(escapeCsv).join(','),
@@ -70,10 +81,13 @@ export function LedgerAuditExportPanel({
   function handleExportBook(currency: 'DOP' | 'USD') {
     const currItems = items.filter((i) => i.currency.toUpperCase() === currency);
     const currOCs = changeOrders.filter(
-      (oc) => oc.currency === currency && oc.status === 'approved'
+      (oc) => oc.currency.toUpperCase() === currency && oc.status === 'approved'
     );
-    const currExecs = executions.filter((ex) => ex.currency === currency);
-    const summary = summaries.find((s) => s.currency === currency);
+    const currExecs = executions.filter((ex) => ex.currency.toUpperCase() === currency);
+    const summary = summaries.find((s) => s.currency.toUpperCase() === currency);
+    const budgetTotal = summary?.budget_total ?? 0;
+    const paidTotal = summary?.paid_total ?? 0;
+    const varianceAmount = summary?.variance_amount ?? 0;
 
     const headers = [
       'moneda_libro',
@@ -111,9 +125,9 @@ export function LedgerAuditExportPanel({
         '',
         '',
         '',
-        summary?.budget_total ?? '',
-        summary?.paid_total ?? '',
-        summary?.variance_amount ?? '',
+        budgetTotal,
+        paidTotal,
+        varianceAmount,
       ]);
     }
 
@@ -132,9 +146,9 @@ export function LedgerAuditExportPanel({
         '',
         '',
         '',
-        summary?.budget_total ?? '',
-        summary?.paid_total ?? '',
-        summary?.variance_amount ?? '',
+        budgetTotal,
+        paidTotal,
+        varianceAmount,
       ]);
     }
 
@@ -151,11 +165,11 @@ export function LedgerAuditExportPanel({
         ex.ncf_type ?? '',
         ex.ncf_number ?? '',
         ex.supplier_rnc ?? '',
-        ex.support_url ?? '',
+        sanitizeSupportUrl(ex.support_url),
         ex.support_note ?? '',
-        summary?.budget_total ?? '',
-        summary?.paid_total ?? '',
-        summary?.variance_amount ?? '',
+        budgetTotal,
+        paidTotal,
+        varianceAmount,
       ]);
     }
 
@@ -264,7 +278,7 @@ export function LedgerAuditExportPanel({
                       {c.notes || '—'}
                     </td>
                     <td className="px-3 py-2 text-right tabular-nums font-medium text-[var(--text-primary)] whitespace-nowrap">
-                      REF {c.ref_fx_dop_per_usd.toFixed(4)}
+                      REF {Number.isFinite(c.ref_fx_dop_per_usd) ? c.ref_fx_dop_per_usd.toFixed(4) : '—'}
                     </td>
                     <td className="px-3 py-2 text-right tabular-nums text-[var(--text-muted)] whitespace-nowrap">
                       {new Date(c.closed_at).toLocaleDateString('es-DO', {
