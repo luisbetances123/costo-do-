@@ -1,3 +1,4 @@
+import { Suspense } from 'react'
 import Link from 'next/link'
 import { redirect } from 'next/navigation'
 import { createClient } from '@/lib/supabase/server'
@@ -5,7 +6,7 @@ import { getOrCreateActiveWorkspace } from '@/lib/workspace'
 import { listCatalogItems, listSuppliers } from '@/lib/catalog'
 import { CatalogManager } from '@/components/catalog-manager'
 
-export default async function CatalogPage() {
+async function CatalogContent() {
   const supabase = await createClient()
   const {
     data: { user },
@@ -26,7 +27,7 @@ export default async function CatalogPage() {
   ])
 
   return (
-    <main className="mx-auto max-w-6xl space-y-6 px-6 py-8">
+    <>
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
           <p className="text-xs uppercase tracking-wider text-[var(--text-secondary)]">
@@ -50,6 +51,22 @@ export default async function CatalogPage() {
         suppliers={suppliers}
         items={items}
       />
+    </>
+  )
+}
+
+export default function CatalogPage() {
+  return (
+    <main className="mx-auto max-w-6xl space-y-6 px-6 py-8">
+      <Suspense
+        fallback={
+          <p className="text-sm text-[var(--text-secondary)]">
+            Cargando catálogo...
+          </p>
+        }
+      >
+        <CatalogContent />
+      </Suspense>
     </main>
   )
 }
