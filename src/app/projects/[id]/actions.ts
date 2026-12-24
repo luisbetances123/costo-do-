@@ -365,13 +365,31 @@ export async function updateExecutionSupport(rawInput: unknown) {
   }
 
   const d = parsed.data;
+  const ncfType = d.ncfType ? d.ncfType.trim().toUpperCase() : '';
+  const ncfNumber = d.ncfNumber ? d.ncfNumber.trim().toUpperCase() : '';
+  const supplierRnc = d.supplierRnc ? d.supplierRnc.replace(/\D/g, '') : '';
+
+  if (ncfNumber) {
+    if (!ncfType) {
+      return { ok: false as const, error: 'Selecciona el tipo de NCF' };
+    }
+    const expectedLen = ncfType.startsWith('E') ? 13 : 11;
+    if (!ncfNumber.startsWith(ncfType) || ncfNumber.length !== expectedLen || !/^[A-Z]{3}[0-9]+$/.test(ncfNumber)) {
+      return { ok: false as const, error: `NCF inválido para ${ncfType} (esperados ${expectedLen} caracteres)` };
+    }
+  }
+
+  if (supplierRnc && supplierRnc.length !== 9 && supplierRnc.length !== 11) {
+    return { ok: false as const, error: 'RNC/Cédula debe tener 9 o 11 dígitos' };
+  }
+
   const { error } = await supabase
     .schema('costo')
     .from('cost_item_executions')
     .update({
-      ncf_type: d.ncfType ? d.ncfType.toUpperCase() : null,
-      ncf_number: d.ncfNumber ? d.ncfNumber.toUpperCase() : null,
-      supplier_rnc: d.supplierRnc ? d.supplierRnc.replace(/\D/g, '') : null,
+      ncf_type: ncfNumber ? ncfType : null,
+      ncf_number: ncfNumber || null,
+      supplier_rnc: supplierRnc || null,
       support_url: d.supportUrl || null,
       support_note: d.supportNote || null,
     })
