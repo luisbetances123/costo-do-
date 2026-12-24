@@ -3,6 +3,7 @@
 import { revalidatePath } from 'next/cache'
 import { z } from 'zod'
 import { createClient } from '@/lib/supabase/server'
+import { buildCostItemTraceDigest, validateCostItemMutationInput } from '@/lib/cost-item-trace'
 
 export async function updateCostItem(formData: FormData) {
   const supabase = await createClient()
@@ -12,19 +13,21 @@ export async function updateCostItem(formData: FormData) {
   }
   const id = String(formData.get('id') ?? '').trim()
   const projectId = String(formData.get('project_id') ?? '').trim()
-  const concept = String(formData.get('concept') ?? '').trim()
-  const currency = String(formData.get('currency') ?? '').trim().toUpperCase()
+  const rawConcept = String(formData.get('concept') ?? '').trim()
+  const rawCurrency = String(formData.get('currency') ?? '').trim().toUpperCase()
   const amount = Number(formData.get('amount'))
 
-  if (!id || !projectId || !concept) {
-    throw new Error('Datos incompletos para actualizar la partida.')
+  const validated = validateCostItemMutationInput({
+    id,
+    projectId,
+    concept: rawConcept,
+    currency: rawCurrency,
+    amount,
+  })
+  if (!validated.ok) {
+    throw new Error(validated.error)
   }
-  if (!Number.isFinite(amount) || amount <= 0) {
-    throw new Error('El monto debe ser mayor a 0.')
-  }
-  if (currency !== 'DOP' && currency !== 'USD') {
-    throw new Error('Moneda no válida.')
-  }
+  const { concept, currency } = validated
 
   const { data: currentItem, error: currentError } = await supabase
     .schema('costo')
@@ -56,6 +59,17 @@ export async function updateCostItem(formData: FormData) {
   if (!data || data.length === 0) {
     throw new Error('No se actualizó ninguna fila (partida cerrada o permisos RLS).')
   }
+
+  const traceHash = buildCostItemTraceDigest({
+    action: 'update_cost_item',
+    actorId: user.id,
+    projectId,
+    itemId: id,
+    currency,
+    amount,
+    prevFxLockRate: currentItem.fx_lock_rate ?? null,
+  })
+  console.info('[costo.trace]', { traceHash, action: 'update_cost_item', projectId, itemId: id, currency })
 
   revalidatePath(`/projects/${projectId}`)
   revalidatePath('/app')
