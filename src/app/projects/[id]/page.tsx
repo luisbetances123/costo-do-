@@ -360,6 +360,26 @@ async function ProjectDetailContent({
                     </tr>
                   ))}
                 </tbody>
+                <tfoot>
+                  <tr className="border-t border-[var(--border-subtle)] bg-[var(--bg-subtle)] font-semibold text-[var(--text-primary)]">
+                    <td className="py-2.5 px-4">Total general</td>
+                    <td className="py-2.5 px-3 text-right tabular-nums">
+                      {chapterTotals.reduce((sum, row) => sum + row.count, 0)}
+                    </td>
+                    <td className="py-2.5 px-3 text-right text-emerald-700 tabular-nums">
+                      {formatMoney(
+                        chapterTotals.reduce((sum, row) => sum + row.dop, 0),
+                        "DOP"
+                      )}
+                    </td>
+                    <td className="py-2.5 px-4 text-right text-sky-700 tabular-nums">
+                      {formatMoney(
+                        chapterTotals.reduce((sum, row) => sum + row.usd, 0),
+                        "USD"
+                      )}
+                    </td>
+                  </tr>
+                </tfoot>
               </table>
             </div>
           </section>
