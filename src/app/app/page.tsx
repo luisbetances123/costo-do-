@@ -140,6 +140,12 @@ export default function AppDashboardPage() {
             </p>
           </div>
           <div className="flex items-center gap-2.5">
+            <Link
+              href="/app/catalog"
+              className="text-xs px-3 py-1 rounded-lg border border-[var(--border-strong)] bg-[var(--bg-surface)] text-[var(--text-primary)] hover:bg-[var(--bg-subtle)] transition-colors"
+            >
+              Catálogo e insumos
+            </Link>
             <span className="text-xs px-2.5 py-1 rounded-full bg-emerald-950 text-emerald-300 border border-emerald-800">
             Producción
           </span>
