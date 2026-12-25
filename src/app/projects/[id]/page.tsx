@@ -54,24 +54,16 @@ function formatMoney(amount: number, currency: 'DOP' | 'USD') {
 
 async function ProjectDetailContent({
   paramsPromise,
+  searchParamsPromise,
 }: {
   paramsPromise: Promise<{ id: string }>
+  searchParamsPromise?: Promise<{ view?: string }>
 }) {
-  const supabase = await createClient()
-  const {
-    data: { user },
-  } = await supabase.auth.getUser()
-  const workspace = user
-    ? await getOrCreateActiveWorkspace(supabase, user.id)
-    : null
-  const catalogItems = workspace
-    ? await listCatalogItems(supabase, workspace.id)
-    : []
-  if (!user) {
-    redirect('/login')
-  }
   const { id } = await paramsPromise
+  const resolvedSearch = searchParamsPromise ? await searchParamsPromise : {}
+  const isClientView = resolvedSearch?.view === "client"
 
+  const supabase = await createClient()
   const { data: project, error: projectError } = await supabase
     .schema('costo')
     .from('projects')
@@ -232,7 +224,37 @@ async function ProjectDetailContent({
             <span className="font-medium text-[var(--text-primary)]">
               {(project as { budget_locked?: boolean }).budget_locked ? "Presupuesto bloqueado" : "Presupuesto en borrador"}
             </span>
+            {isClientView && (
+              <>
+                <span>·</span>
+                <span className="inline-flex items-center rounded-md border border-sky-300 bg-sky-50 px-2 py-0.5 text-[11px] font-medium text-sky-800">
+                  Vista ejecutiva · Cliente
+                </span>
+              </>
+            )}
           </p>
+          <div className="mt-2.5 flex items-center gap-1.5" data-print-hide="true">
+            <Link
+              href={`/projects/${project.id}`}
+              className={`rounded-md border px-2.5 py-1 text-xs font-medium transition-colors ${
+                !isClientView
+                  ? "border-[var(--border-strong)] bg-[var(--bg-subtle)] text-[var(--text-primary)]"
+                  : "border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+              }`}
+            >
+              Auditoría interna
+            </Link>
+            <Link
+              href={`/projects/${project.id}?view=client`}
+              className={`rounded-md border px-2.5 py-1 text-xs font-medium transition-colors ${
+                isClientView
+                  ? "border-sky-300 bg-sky-50 text-sky-800"
+                  : "border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+              }`}
+            >
+              Ejecutivo cliente
+            </Link>
+          </div>
         </div>
         <BudgetExportActions
           projectName={project.name}
@@ -297,6 +319,7 @@ async function ProjectDetailContent({
         executions={executions}
       />
 
+      {!isClientView && (
       <LedgerAuditExportPanel
         projectName={project.name}
         summaries={ledgerSummaries}
@@ -305,10 +328,7 @@ async function ProjectDetailContent({
         executions={executions}
         closings={closings}
       />
-
-      <CsvCostImportPanel projectId={project.id} />
-
-      <CostItemForm projectId={project.id} catalogItems={catalogItems} />
+      )}<CostItemForm projectId={project.id} catalogItems={[]} />
 
 {(() => {
         const totalsMap = new Map<string, { chapter: string; dop: number; usd: number; count: number }>();
@@ -416,7 +436,7 @@ async function ProjectDetailContent({
                       month: 'short',
                       day: 'numeric',
                     })}
-                    {item.fx_lock_rate ? ` · FX lock ${item.fx_lock_rate}` : ''}
+                    {!isClientView && item.fx_lock_rate ? ` · FX lock ${item.fx_lock_rate}` : ''}
                   </p>
                 </div>
                 <div className="flex items-center gap-3">
@@ -446,8 +466,10 @@ async function ProjectDetailContent({
 
 export default function ProjectDetailPage({
   params,
+  searchParams,
 }: {
   params: Promise<{ id: string }>
+  searchParams?: Promise<{ view?: string }>
 }) {
   return (
     <main className="min-h-screen bg-[var(--bg-canvas)] text-[var(--text-primary)] p-6 sm:p-10 print:min-h-0 print:p-0">
@@ -459,7 +481,7 @@ export default function ProjectDetailPage({
             </div>
           }
         >
-          <ProjectDetailContent paramsPromise={params} />
+          <ProjectDetailContent paramsPromise={params} searchParamsPromise={searchParams} />
         </Suspense>
       </div>
     </main>
