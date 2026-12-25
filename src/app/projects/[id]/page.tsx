@@ -234,6 +234,18 @@ async function ProjectDetailContent({
             </span>
           </p>
         </div>
+        <BudgetExportActions
+          projectName={project.name}
+          items={costItems.map((item) => ({
+            id: item.id,
+            concept: item.concept,
+            chapter: (item as { chapter?: string | null }).chapter ?? null,
+            amount: Number(item.amount),
+            budget_amount: item.budget_amount != null ? Number(item.budget_amount) : null,
+            currency: item.currency,
+            created_at: item.created_at,
+          }))}
+        />
         <form action={toggleBudgetLock}>
           <input type="hidden" name="project_id" value={project.id} />
           <input
