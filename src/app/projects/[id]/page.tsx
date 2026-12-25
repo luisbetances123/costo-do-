@@ -22,6 +22,7 @@ import {
   LedgerAuditExportPanel,
   type ClosingAuditRow,
 } from '@/components/projects/ledger-audit-export-panel'
+import { BudgetExportActions } from '@/components/projects/budget-export-actions'
 import { updateCostItem, deleteCostItem } from './actions'
 
 
@@ -219,7 +220,7 @@ async function ProjectDetailContent({
           </ul>
         </div>
       )}
-      <div className="flex items-center justify-between border-b border-[var(--border-subtle)] pb-4 gap-4">
+      <div className="flex items-center justify-between border-b border-[var(--border-subtle)] pb-4 gap-4 flex-wrap">
         <div>
           <Link href="/app" className="text-xs text-[var(--text-secondary)] hover:text-[var(--text-primary)]">
             ← Volver a proyectos
