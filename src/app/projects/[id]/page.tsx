@@ -4,6 +4,8 @@ import { notFound, redirect } from 'next/navigation'
 import { createClient } from '@/lib/supabase/server'
 import { CsvCostImportPanel } from '@/components/projects/csv-cost-import-panel'
 import { CostItemForm } from '@/components/cost-item-form'
+import { getOrCreateActiveWorkspace } from '@/lib/workspace'
+import { listCatalogItems } from '@/lib/catalog'
 import { toggleBudgetLock } from '@/app/actions'
 import { CostItemActions } from '@/components/cost-item-actions'
 import {
@@ -58,6 +60,12 @@ async function ProjectDetailContent({
   const {
     data: { user },
   } = await supabase.auth.getUser()
+  const workspace = user
+    ? await getOrCreateActiveWorkspace(supabase, user.id)
+    : null
+  const catalogItems = workspace
+    ? await listCatalogItems(supabase, workspace.id)
+    : []
   if (!user) {
     redirect('/login')
   }
@@ -287,7 +295,7 @@ async function ProjectDetailContent({
 
       <CsvCostImportPanel projectId={project.id} />
 
-      <CostItemForm projectId={project.id} />
+      <CostItemForm projectId={project.id} catalogItems={catalogItems} />
 
       <section className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] overflow-hidden">
         <div className="px-4 py-3 border-b border-[var(--border-subtle)] flex items-center justify-between">
