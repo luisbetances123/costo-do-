@@ -28,6 +28,19 @@ export function CostItemForm({
 
   const [formResetCount, setFormResetCount] = useState(0)
 
+  function recalculateAmount() {
+    const form = formRef.current
+    if (!form) return
+    const qtyEl = form.elements.namedItem('quantity') as HTMLInputElement | null
+    const priceEl = form.elements.namedItem('unit_price') as HTMLInputElement | null
+    const amtEl = form.elements.namedItem('amount') as HTMLInputElement | null
+    const qty = Number(qtyEl?.value ?? 0)
+    const price = Number(priceEl?.value ?? 0)
+    if (amtEl && Number.isFinite(qty) && qty > 0 && Number.isFinite(price) && price >= 0) {
+      amtEl.value = (qty * price).toFixed(2)
+    }
+  }
+
   function handleCatalogChange(catalogId: string) {
     setSelectedCatalogId(catalogId)
     const item = catalogItems.find((entry) => entry.id === catalogId)
@@ -116,6 +129,7 @@ export function CostItemForm({
           step="0.001"
           min="0"
           name="quantity"
+          onChange={recalculateAmount}
           placeholder="Cantidad (opc.)"
           className="rounded-lg border border-[var(--border-strong)] bg-[var(--bg-canvas)] px-3 py-2 text-sm text-[var(--text-primary)]"
         />
@@ -124,6 +138,7 @@ export function CostItemForm({
           step="0.01"
           min="0"
           name="unit_price"
+          onChange={recalculateAmount}
           placeholder="P. unitario (opc.)"
           className="rounded-lg border border-[var(--border-strong)] bg-[var(--bg-canvas)] px-3 py-2 text-sm text-[var(--text-primary)]"
         />
