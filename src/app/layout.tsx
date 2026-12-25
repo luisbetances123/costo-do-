@@ -78,7 +78,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           {children}
         </main>
 
-        <footer className="border-t border-stone-200 bg-[#0F172A] text-stone-300">
+        <footer className="border-t border-stone-200 bg-[#0F172A] text-stone-300 print:hidden">
           <div className="mx-auto flex max-w-6xl flex-col sm:flex-row items-start sm:items-center justify-between gap-3 px-4 sm:px-6 lg:px-8 py-6 text-xs">
             <div className="space-y-0.5">
               <p className="font-medium text-white">costo.do</p>

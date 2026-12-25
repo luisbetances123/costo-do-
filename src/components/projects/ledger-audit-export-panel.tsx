@@ -304,7 +304,7 @@ export function LedgerAuditExportPanel({
   return (
     <section className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4 text-sm shadow-xs space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <div>
+        <div className="print:hidden">
           <h3 className="font-semibold tracking-tight text-[var(--text-primary)]">
             Exportación y auditoría de cortes
           </h3>
