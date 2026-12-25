@@ -450,7 +450,7 @@ export default function ProjectDetailPage({
   params: Promise<{ id: string }>
 }) {
   return (
-    <main className="min-h-screen bg-[var(--bg-canvas)] text-[var(--text-primary)] p-6 sm:p-10">
+    <main className="min-h-screen bg-[var(--bg-canvas)] text-[var(--text-primary)] p-6 sm:p-10 print:min-h-0 print:p-0">
       <div className="max-w-4xl mx-auto">
         <Suspense
           fallback={

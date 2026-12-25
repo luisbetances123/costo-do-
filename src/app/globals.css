@@ -67,18 +67,32 @@ body {
 section[id] { scroll-margin-top: 6.5rem; }
 
 @media print {
-  body { background: #fff !important; color: #111 !important; }
-  form, button { display: none !important; }
-  table, tr, .break-inside-avoid { break-inside: avoid; page-break-inside: avoid; }
-}
-
-@media print {
-  @page { margin: 10mm; }
-  footer, [data-print-hide="true"] { display: none !important; }
-  h1, h2, h3, .print-keep-with-next { break-after: avoid; page-break-after: avoid; }
-  section, article, table, tr, .break-inside-avoid { break-inside: avoid; page-break-inside: avoid; }
-}
-
-@media print {
-  input[type="file"], label[for*="csv"], .csv-upload-box { display: none !important; }
+  @page { margin: 8mm; }
+  html, body {
+    background: #fff !important;
+    color: #111 !important;
+    min-height: auto !important;
+    height: auto !important;
+  }
+  main {
+    min-height: auto !important;
+    padding: 0 !important;
+  }
+  footer, form, button, input[type="file"], label[for*="csv"], .csv-upload-box, [data-print-hide="true"] {
+    display: none !important;
+  }
+  h1, h2, h3, .print-keep-with-next {
+    break-after: avoid;
+    page-break-after: avoid;
+  }
+  tr, .break-inside-avoid {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+  section, article, table {
+    overflow: visible !important;
+  }
+  .space-y-6 > * + * {
+    margin-top: 0.75rem !important;
+  }
 }
