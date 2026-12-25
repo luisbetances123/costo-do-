@@ -46,7 +46,37 @@ export function BudgetExportActions({
       escapeCsv(item.created_at),
     ])
 
-    const csvContent = '\uFEFF' + [headers.map(escapeCsv).join(','), ...rows.map((r) => r.join(','))].join('\n')
+        const sumByCurrency = (curr: 'DOP' | 'USD') => {
+      const subset = items.filter((i) => i.currency === curr)
+      const monto = subset.reduce((acc, i) => acc + Number(i.amount), 0)
+      const base = subset.reduce((acc, i) => acc + Number(i.budget_amount ?? 0), 0)
+      return { monto, base }
+    }
+    const dop = sumByCurrency('DOP')
+    const usd = sumByCurrency('USD')
+    const summaryRows = [
+      [],
+      [
+        escapeCsv(projectName),
+        escapeCsv('RESUMEN'),
+        escapeCsv('TOTAL DOP'),
+        escapeCsv('DOP'),
+        escapeCsv(dop.monto.toFixed(2)),
+        escapeCsv(dop.base.toFixed(2)),
+        escapeCsv(''),
+      ],
+      [
+        escapeCsv(projectName),
+        escapeCsv('RESUMEN'),
+        escapeCsv('TOTAL USD'),
+        escapeCsv('USD'),
+        escapeCsv(usd.monto.toFixed(2)),
+        escapeCsv(usd.base.toFixed(2)),
+        escapeCsv(''),
+      ],
+    ]
+    const allRows = [...rows, ...summaryRows]
+    const csvContent = '\uFEFF' + [headers.map(escapeCsv).join(','), ...allRows.map((r) => r.join(','))].join('\n')
     const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' })
     const url = URL.createObjectURL(blob)
     const link = document.createElement('a')

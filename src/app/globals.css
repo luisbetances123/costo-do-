@@ -65,3 +65,9 @@ body {
 }
 
 section[id] { scroll-margin-top: 6.5rem; }
+
+@media print {
+  body { background: #fff !important; color: #111 !important; }
+  form, button { display: none !important; }
+  table, tr, .break-inside-avoid { break-inside: avoid; page-break-inside: avoid; }
+}
