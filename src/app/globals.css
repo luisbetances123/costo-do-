@@ -78,3 +78,7 @@ section[id] { scroll-margin-top: 6.5rem; }
   h1, h2, h3, .print-keep-with-next { break-after: avoid; page-break-after: avoid; }
   section, article, table, tr, .break-inside-avoid { break-inside: avoid; page-break-inside: avoid; }
 }
+
+@media print {
+  input[type="file"], label[for*="csv"], .csv-upload-box { display: none !important; }
+}
