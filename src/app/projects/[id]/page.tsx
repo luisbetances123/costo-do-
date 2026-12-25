@@ -310,6 +310,62 @@ async function ProjectDetailContent({
 
       <CostItemForm projectId={project.id} catalogItems={catalogItems} />
 
+{(() => {
+        const totalsMap = new Map<string, { chapter: string; dop: number; usd: number; count: number }>();
+        for (const item of costItems) {
+          const chapter = ((item as { chapter?: string | null }).chapter || "General").trim() || "General";
+          const current = totalsMap.get(chapter) ?? { chapter, dop: 0, usd: 0, count: 0 };
+          const amount = Number(item.amount) || 0;
+          if (item.currency === "USD") {
+            current.usd += amount;
+          } else {
+            current.dop += amount;
+          }
+          current.count += 1;
+          totalsMap.set(chapter, current);
+        }
+        const chapterTotals = Array.from(totalsMap.values()).sort((a, b) =>
+          a.chapter.localeCompare(b.chapter, "es")
+        );
+
+        if (chapterTotals.length === 0) return null;
+
+        return (
+          <section className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] overflow-hidden break-inside-avoid">
+            <div className="px-4 py-3 border-b border-[var(--border-subtle)] flex items-center justify-between">
+              <h3 className="text-sm font-medium text-[var(--text-primary)]">Subtotales por capítulo</h3>
+              <span className="text-xs text-[var(--text-muted)]">{chapterTotals.length} capítulos</span>
+            </div>
+            <div className="overflow-x-auto">
+              <table className="w-full text-left text-xs">
+                <thead>
+                  <tr className="border-b border-[var(--border-subtle)] bg-[var(--bg-subtle)] text-[var(--text-secondary)]">
+                    <th className="py-2 px-4 font-medium">Capítulo</th>
+                    <th className="py-2 px-3 text-right font-medium">Partidas</th>
+                    <th className="py-2 px-3 text-right font-medium">Subtotal DOP</th>
+                    <th className="py-2 px-4 text-right font-medium">Subtotal USD</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-[var(--border-subtle)]">
+                  {chapterTotals.map((row) => (
+                    <tr key={row.chapter}>
+                      <td className="py-2.5 px-4 font-medium text-[var(--text-primary)]">{row.chapter}</td>
+                      <td className="py-2.5 px-3 text-right text-[var(--text-secondary)] tabular-nums">{row.count}</td>
+                      <td className="py-2.5 px-3 text-right text-emerald-700 font-medium tabular-nums">
+                        {formatMoney(row.dop, "DOP")}
+                      </td>
+                      <td className="py-2.5 px-4 text-right text-sky-700 font-medium tabular-nums">
+                        {formatMoney(row.usd, "USD")}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </section>
+        );
+      })()}
+
       <section className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] overflow-hidden">
         <div className="px-4 py-3 border-b border-[var(--border-subtle)] flex items-center justify-between">
           <h2 className="text-sm font-medium text-[var(--text-primary)]">Partidas de costo</h2>
