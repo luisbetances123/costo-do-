@@ -38,6 +38,7 @@ type Props = {
   items: { id: string; concept: string; currency: string }[];
   changeOrders: ChangeOrderRow[];
   executions: ExecutionRow[];
+  readOnly?: boolean;
 };
 
 function fmtMoney(currency: 'DOP' | 'USD', value: number) {
@@ -57,6 +58,7 @@ export function ChangeOrdersPanel({
   items,
   changeOrders,
   executions,
+  readOnly = false,
 }: Props) {
   const [isPending, startTransition] = useTransition();
   const [feedback, setFeedback] = useState<{ type: 'ok' | 'err'; msg: string } | null>(null);
@@ -183,6 +185,7 @@ export function ChangeOrdersPanel({
       )}
 
       <div className="grid gap-4 lg:grid-cols-2">
+        {!readOnly && (
         <form
           onSubmit={handleCreateOC}
           className="space-y-3 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] shadow-xs p-4 text-sm"
@@ -252,6 +255,7 @@ export function ChangeOrdersPanel({
             {isPending ? 'Creando...' : 'Crear OC pendiente'}
           </button>
         </form>
+        )}
 
         <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] shadow-xs p-4 text-sm space-y-3">
           <div className="flex items-center justify-between">

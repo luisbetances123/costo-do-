@@ -268,6 +268,7 @@ async function ProjectDetailContent({
             created_at: item.created_at,
           }))}
         />
+        {!isClientView && (
         <form action={toggleBudgetLock}>
           <input type="hidden" name="project_id" value={project.id} />
           <input
@@ -288,6 +289,7 @@ async function ProjectDetailContent({
               : "Bloquear presupuesto base"}
           </button>
         </form>
+        )}
       </div>
 
       <section className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -310,6 +312,7 @@ async function ProjectDetailContent({
         summaries={ledgerSummaries}
         items={ledgerItems}
         latestClosing={latestClosing}
+        readOnly={isClientView}
       />
 
       <ChangeOrdersPanel
@@ -317,6 +320,7 @@ async function ProjectDetailContent({
         items={ledgerItems}
         changeOrders={changeOrders}
         executions={executions}
+        readOnly={isClientView}
       />
 
       {!isClientView && (

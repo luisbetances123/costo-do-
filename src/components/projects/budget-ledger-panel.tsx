@@ -30,6 +30,7 @@ type Props = {
   summaries: LedgerSummaryRow[];
   items: LedgerCostItem[];
   latestClosing: { label: string; ref_fx_dop_per_usd: number; closed_at: string } | null;
+  readOnly?: boolean;
 };
 
 function fmtMoney(currency: 'DOP' | 'USD', value: number) {
@@ -47,6 +48,7 @@ export function BudgetLedgerPanel({
   summaries,
   items,
   latestClosing,
+  readOnly = false,
 }: Props) {
   const [isPending, startTransition] = useTransition();
   const [feedback, setFeedback] = useState<{ type: 'ok' | 'err'; msg: string } | null>(null);
@@ -254,6 +256,7 @@ export function BudgetLedgerPanel({
           {feedback.msg}
         </p>
       )}
+      {!readOnly && (
 
       <div className="grid gap-4 lg:grid-cols-2">
         <form
@@ -387,6 +390,7 @@ export function BudgetLedgerPanel({
           </button>
         </form>
       </div>
+      )}
     </section>
   );
 }
