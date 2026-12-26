@@ -348,6 +348,7 @@ export function ChangeOrdersPanel({
                       <span className="ml-2 text-[var(--text-secondary)]">RNC: {ex.supplier_rnc}</span>
                     )}
                   </div>
+                    {!readOnly && (
                   <button
                     type="button"
                     onClick={() => startEditSupport(ex)}
@@ -355,6 +356,7 @@ export function ChangeOrdersPanel({
                   >
                     {ex.ncf_number ? 'Editar NCF' : 'Adjuntar NCF'}
                   </button>
+                    )}
                 </div>
 
                 {editingExecId === ex.id && (
